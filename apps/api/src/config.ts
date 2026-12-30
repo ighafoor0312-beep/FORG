@@ -18,6 +18,10 @@ const Env = z.object({
   /** Certificate checks per IP per minute. */
   VERIFY_RATE_LIMIT: z.coerce.number().int().positive().default(20),
   /** 32 random bytes, base64: encrypts phone numbers and application answers. Keep it outside the database and its backups. */
+  /** Roles that must use two-factor sign-in (comma-separated); empty turns it off. */
+  SECOND_FACTOR_ROLES: z.string().default('org_owner,org_admin,program_manager')
+    .transform((v) => v.split(',').map((r) => r.trim()).filter(Boolean))
+    .pipe(z.array(z.enum(['org_owner', 'org_admin', 'program_manager', 'reviewer', 'instructor', 'mentor']))),
   FIELD_ENCRYPTION_KEY: z.string().min(1, 'Set FIELD_ENCRYPTION_KEY (openssl rand -base64 32)'),
 }).superRefine((env, ctx) => {
   // Settings that are fine on a laptop but unsafe on the internet.

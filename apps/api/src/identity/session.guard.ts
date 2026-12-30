@@ -28,7 +28,7 @@ export class SessionGuard implements CanActivate {
     if (session.extendedUntil) {
       ctx.switchToHttp().getResponse<Response>().cookie(SESSION_COOKIE, token, sessionCookieOptions(this.config, session.extendedUntil));
     }
-    req.auth = { sessionId: session.sessionId, userId: session.userId, email: session.email };
+    req.auth = { sessionId: session.sessionId, userId: session.userId, email: session.email, secondFactorAt: session.secondFactorAt };
     return true;
   }
 }

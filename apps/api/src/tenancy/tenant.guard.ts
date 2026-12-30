@@ -1,6 +1,7 @@
-import { type CanActivate, type ExecutionContext, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { type CanActivate, type ExecutionContext, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
-import { memberships, roleAssignments, withTenant, type DbHandle } from '@foroz/db';
+import { memberships, roleAssignments, userTotp, withTenant, type DbHandle } from '@foroz/db';
+import { CONFIG, type AppConfig } from '../config.js';
 import { DB } from '../common/db.module.js';
 import type { AppRequest } from '../common/request.js';
 import { findActiveOrg } from './org-lookup.js';
@@ -12,7 +13,7 @@ import { findActiveOrg } from './org-lookup.js';
  */
 @Injectable()
 export class TenantGuard implements CanActivate {
-  constructor(@Inject(DB) private readonly handle: DbHandle) {}
+  constructor(@Inject(DB) private readonly handle: DbHandle, @Inject(CONFIG) private readonly config: AppConfig) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest<AppRequest>();
@@ -34,6 +35,16 @@ export class TenantGuard implements CanActivate {
         .where(and(eq(roleAssignments.organizationId, org.id), eq(roleAssignments.userId, userId)));
     });
     if (!roles) throw notFound();
+
+    // Two-factor sign-in (ADR-005): roles that see many people's personal data need a
+    // session that passed it. Answered after membership, so outsiders still get 404.
+    const needs = this.config.SECOND_FACTOR_ROLES as string[];
+    if (!req.auth.secondFactorAt && roles.some((r) => needs.includes(r.role))) {
+      const [totp] = await this.handle.db.select({ confirmedAt: userTotp.confirmedAt }).from(userTotp).where(eq(userTotp.userId, userId));
+      throw totp?.confirmedAt
+        ? new ForbiddenException({ code: 'second_factor_required', detail: 'Enter a code from your authenticator app.' })
+        : new ForbiddenException({ code: 'second_factor_setup_required', detail: 'Set up two-factor sign-in to continue.' });
+    }
 
     req.tenant = { organizationId: org.id, slug: org.slug, userId, roles };
     return true;

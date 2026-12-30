@@ -38,6 +38,7 @@ Secrets go in the platform's secret store, never in git or the database.
 | `COOKIE_SECURE` | API, web | `true` (the default) |
 | `MAIL_PROVIDER`, `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | worker | see `email.md` |
 | `AUTH_RATE_LIMIT`, `VERIFY_RATE_LIMIT` | API | defaults 10 and 20 per address per minute |
+| `SECOND_FACTOR_ROLES` | API | roles that must use two-step sign-in; default `org_owner,org_admin,program_manager` |
 
 ## First deploy
 
@@ -46,6 +47,16 @@ Secrets go in the platform's secret store, never in git or the database.
 3. Provision the pilot tenant: `pnpm --filter @foroz/api provision-tenant -- --slug foroz --name "FOROZ" --owner-email <owner> --reason "Pilot tenant"`.
 4. Start the processes; check `/api/v1/health` (from the private network) and the web app's home page.
 5. Run the restore drill against the first backup (see `backups-and-restore.md`) before real applicants arrive.
+
+## Two-step sign-in: lost phone
+
+Owners, admins and program managers sign in with an email code and then a code from an authenticator app. Someone who lost both their phone and their recovery codes asks an operator, who first confirms it is really them through another channel (a call, or their program lead), then runs:
+
+```
+pnpm --filter @foroz/api reset-second-factor -- --email <their email> --reason "<who asked, how it was confirmed>"
+```
+
+It removes their app, signs them out everywhere and writes an audit entry in each of their organizations. At their next sign-in they set up a new app.
 
 ## Upgrading a database that has data from before field encryption
 

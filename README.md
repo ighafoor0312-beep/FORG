@@ -62,7 +62,9 @@ Phase 5 (pilot readiness) so far, details in `docs/operations/`:
 - Restore drill (`backups-and-restore.md`, `pnpm restore-drill`): a full point-in-time recovery on throwaway clusters, with checks that data, tenant isolation, roles and encrypted fields come back.
 - Deployment requirements (`deployment.md`): processes, reverse proxy, settings and secrets, first deploy.
 
-Still open for go-live: two-factor sign-in for admins, an outside security test, and the hosting and pilot-program decisions that only FOROZ can make.
+- Two-step sign-in for organization owners, admins and program managers (ADR-005): an authenticator app (QR code to set up) plus one-time recovery codes, enforced by the API for every request to the organization; `SECOND_FACTOR_ROLES` sets which roles; `reset-second-factor` for a lost phone.
+
+Still open for go-live: an outside security test, and the hosting and pilot-program decisions that only FOROZ can make.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

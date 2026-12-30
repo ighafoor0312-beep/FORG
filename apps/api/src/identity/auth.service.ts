@@ -102,7 +102,7 @@ export class AuthService {
         .set({ lastSeenAt: now, expiresAt: extendedUntil })
         .where(eq(sessions.id, row.session.id));
     }
-    return { sessionId: row.session.id, userId: row.user.id, email: row.user.email, extendedUntil };
+    return { sessionId: row.session.id, userId: row.user.id, email: row.user.email, secondFactorAt: row.session.secondFactorAt, extendedUntil };
   }
 
   private hardLimit(createdAt: Date) {

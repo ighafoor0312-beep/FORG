@@ -1,5 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { SECOND_FACTOR_CODES } from '@foroz/contracts';
 import { SESSION_COOKIE } from './session-cookie';
 
 const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:3001/api/v1';
@@ -53,11 +55,25 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   });
   if (res.status === 429 && !init.busyOk) throw new BusyError();
   const text = await res.text();
+  if (res.status === 403 && text.includes('second_factor')) await secondFactorRedirect(text, h);
   return {
     status: res.status,
     data: text ? (JSON.parse(text) as T) : null,
     setCookies: res.headers.getSetCookie(),
   };
+}
+
+/**
+ * The API wants this session to pass two-factor sign-in first (admin roles): go to
+ * the two-factor page, and come back to the page the person was on afterwards.
+ */
+async function secondFactorRedirect(body: string, h: Headers) {
+  const code = (JSON.parse(body) as { code?: string }).code;
+  if (!SECOND_FACTOR_CODES.includes(code as (typeof SECOND_FACTOR_CODES)[number])) return;
+  const path = (h.get('x-path') ?? '/').split('?')[0]!;
+  const [, locale = 'en', ...rest] = path.split('/');
+  const back = `/${rest.join('/')}`;
+  redirect(`/${locale}/two-factor${back.length > 1 ? `?next=${encodeURIComponent(back)}` : ''}`);
 }
 
 export const cookieSecure = () => process.env.COOKIE_SECURE !== 'false';

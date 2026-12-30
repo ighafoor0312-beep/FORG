@@ -45,6 +45,8 @@ export async function startTestApp(overrides: Record<string, string> = {}): Prom
     NODE_ENV: 'test',
     AUTH_RATE_LIMIT: '1000',
     FIELD_ENCRYPTION_KEY: TEST_FIELD_KEY,
+    // Off for most tests; second-factor.test.ts turns it on.
+    SECOND_FACTOR_ROLES: '',
     SESSION_REMINDER_POLL_SECONDS: '0',
     ...overrides,
   });

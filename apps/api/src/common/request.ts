@@ -4,6 +4,8 @@ export interface AuthContext {
   userId: string;
   email: string;
   sessionId: string;
+  /** When this session passed two-factor sign-in, if it has. */
+  secondFactorAt: Date | null;
 }
 
 export interface RoleGrant {

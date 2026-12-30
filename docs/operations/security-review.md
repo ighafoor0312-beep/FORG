@@ -30,10 +30,10 @@ Reviewed 30 Dec 2026 against the threat model in the architecture document. A re
 | 7 | When the API was busy (429), pages said "not found" | People told a program does not exist on deadline day | "Busy, try again" page in the person's language |
 | 8 | No health endpoint for uptime checks | Outages noticed late | `GET /api/v1/health` checks the database |
 | 9 | Sign-in links to `/me/...` (from emails) lost their destination | Inconvenience | Allowed, still only paths on this site |
+| 10 | No two-factor sign-in for admins (ADR-005) | A stolen email account gives access to every applicant's details | Authenticator-app codes (TOTP) required for organization owners, admins and program managers, enforced by the API on every request to the organization; 10 one-time recovery codes; codes can't be replayed; 5 wrong codes end the session; secret encrypted; operator reset command, audited. `second-factor.test.ts` |
 
 ## Still open
 
-- **Two-factor sign-in for organization admins** (ADR-005). Not built yet. Admins can see every applicant's details, so this should be done before go-live.
 - **Google sign-in** (ADR-005). Not built; email codes work for everyone meanwhile.
 - **Outside review.** A short penetration test by someone not on the team, against staging.
 - **Styles allow inline** in the CSP (pages set widths with style attributes). Low risk: scripts stay locked down.

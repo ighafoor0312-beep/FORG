@@ -19,6 +19,15 @@ export type RequestCodeInput = z.infer<typeof RequestCodeInput>;
 export const VerifyCodeInput = z.object({ email: Email, code: z.string().regex(/^\d{6}$/) });
 export type VerifyCodeInput = z.infer<typeof VerifyCodeInput>;
 
+/** A 6-digit authenticator code, or a recovery code (xxxx-xxxx) when verifying. */
+export const SecondFactorCodeInput = z.object({ code: z.string().trim().min(6).max(20) });
+export type SecondFactorCodeInput = z.infer<typeof SecondFactorCodeInput>;
+export interface SecondFactorStatus { required: boolean; enrolled: boolean; verified: boolean; recoveryCodesLeft: number }
+export interface SecondFactorSetup { secret: string; uri: string }
+export interface RecoveryCodesView { recoveryCodes: string[] }
+/** Codes a tenant route answers 403 with when the session still needs the second factor. */
+export const SECOND_FACTOR_CODES = ['second_factor_setup_required', 'second_factor_required'] as const;
+
 /** Phase 1: organization-scoped roles only. Program and cohort scopes arrive with those modules. */
 export const AddMemberInput = z.object({ email: Email, role: TenantRole });
 export type AddMemberInput = z.infer<typeof AddMemberInput>;

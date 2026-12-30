@@ -56,6 +56,8 @@ export default function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce);
   request.headers.set('x-nonce', nonce);
+  // The page's own path, so a server-side redirect (two-factor sign-in) can come back here.
+  request.headers.set('x-path', request.nextUrl.pathname + request.nextUrl.search);
   request.headers.set('content-security-policy', csp);
   const response = intl(request);
   response.headers.set('content-security-policy', csp);

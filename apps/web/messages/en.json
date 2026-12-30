@@ -943,5 +943,36 @@
     "title": "Something went wrong",
     "body": "The site may be busy right now. Please wait a minute and try again.",
     "retry": "Try again"
+  },
+  "TwoFactor": {
+    "title": "Two-step sign-in",
+    "setupRequired": "Your role lets you see many people’s personal details, so your account needs a second step at sign-in: a code from an authenticator app on your phone.",
+    "setupOptional": "Add a second step at sign-in: a code from an authenticator app on your phone.",
+    "step1": "Install an authenticator app, such as Google Authenticator, Microsoft Authenticator or Aegis.",
+    "step2": "Scan the QR code with it, or type the key in by hand.",
+    "step3": "Enter the 6-digit code the app shows.",
+    "start": "Start",
+    "scan": "Scan this QR code with your authenticator app:",
+    "manual": "Can’t scan it? Type this key into the app instead:",
+    "code": "Code",
+    "codeHint": "The 6 digits your app shows. A new code appears every 30 seconds.",
+    "confirm": "Turn on two-step sign-in",
+    "pending": "Checking…",
+    "codesTitle": "Save your recovery codes",
+    "codesIntro": "If you lose your phone, each of these codes lets you sign in once. Write them down or print this page and keep them somewhere safe. They are shown only now.",
+    "codesDone": "I have saved them, continue",
+    "verifyIntro": "Enter the code from your authenticator app to continue.",
+    "verify": "Continue",
+    "recoveryHint": "The 6 digits your app shows. Lost your phone? Enter one of your recovery codes instead.",
+    "regenerate": "Make new recovery codes",
+    "triesLeft": "{count, plural, one {# try left.} other {# tries left.}}",
+    "allSet": "Two-step sign-in is on, and this session has passed it.",
+    "codesLeft": "{count, plural, =0 {You have no recovery codes left: make new ones.} one {# recovery code left.} other {# recovery codes left.}}",
+    "continue": "Continue",
+    "errors": {
+      "invalid_code": "That code is not right. Check the time on your phone is correct and try the newest code.",
+      "unavailable": "Something went wrong. Please try again.",
+      "already_enrolled": "Two-step sign-in is already set up. Reload the page."
+    }
   }
 }

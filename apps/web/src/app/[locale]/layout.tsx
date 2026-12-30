@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { dirFor, isLocale, routing } from '@/i18n/routing';
 import { SESSION_COOKIE } from '@/lib/session-cookie';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { ErrorMessagesProvider, type ErrorMessages } from '@/components/error-messages';
 import { signOut } from './sign-in/actions';
 import '../globals.css';
 
@@ -50,7 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           </div>
         </header>
         <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-          <NextIntlClientProvider messages={{ Errors }}>{children}</NextIntlClientProvider>
+          <ErrorMessagesProvider messages={Errors as ErrorMessages}>{children}</ErrorMessagesProvider>
         </main>
       </body>
     </html>

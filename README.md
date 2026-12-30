@@ -68,7 +68,7 @@ Phase 5 (pilot readiness) so far, details in `docs/operations/`:
 
 Still open for go-live: an outside security test, and the hosting and pilot-program decisions that only FOROZ can make.
 
-Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
+Still open in Phase 1: Google sign-in and a native-speaker review of the Dari and Pashto text (screens and emails).
 
 ## Run locally
 

@@ -13,6 +13,15 @@ export interface OutboxEventMap {
     to: string; locale: Locale; name: string; programName: string; organizationName: string;
     orgSlug: string; programId: string; cohortName: string | null; startsOn: string | null;
   };
+  /** startsAt is an ISO instant; the worker writes it in the reader's language and the program's zone. */
+  'email.session_reminder': {
+    to: string; locale: Locale; name: string; title: string; programName: string; organizationName: string;
+    startsAt: string; durationMinutes: number; timezone: string; location: string;
+  };
+  'email.session_changed': {
+    to: string; locale: Locale; name: string; change: 'cancelled' | 'moved' | 'restored'; title: string; programName: string;
+    organizationName: string; startsAt: string; previousStartsAt: string | null; durationMinutes: number; timezone: string; location: string;
+  };
   'email.review_assigned': { to: string; locale: Locale; programName: string; label: string; orgSlug: string; applicationId: string };
 }
 export type OutboxEventType = keyof OutboxEventMap;

@@ -41,6 +41,7 @@ export async function startTestApp(overrides: Record<string, string> = {}): Prom
     COOKIE_SECURE: 'false',
     NODE_ENV: 'test',
     AUTH_RATE_LIMIT: '1000',
+    SESSION_REMINDER_POLL_SECONDS: '0',
     ...overrides,
   });
   const app = await createApp(config, { logger: false });

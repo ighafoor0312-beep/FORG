@@ -27,6 +27,8 @@ export const enrollments = pgTable('enrollments', {
    */
   fullName: text('full_name').notNull().default(''),
   status: enrollmentStatus('status').notNull().default('active'),
+  /** Language for emails to the participant: the one they accepted their place in. */
+  locale: text('locale').notNull().default('en'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [
@@ -91,6 +93,8 @@ export const classSessions = pgTable('class_sessions', {
   location: text('location').notNull().default(''),
   notes: text('notes').notNull().default(''),
   status: classSessionStatus('status').notNull().default('scheduled'),
+  /** When participants were reminded; cleared when the session moves, so they are reminded again. */
+  reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
   createdBy: uuid('created_by'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

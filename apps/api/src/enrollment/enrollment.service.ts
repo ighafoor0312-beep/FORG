@@ -20,6 +20,8 @@ export interface EnrollRequest {
   applicationId: string;
   userId: string;
   fullName: string;
+  /** Language for emails to the participant. */
+  locale: string;
 }
 
 /** Active participants per cohort in a program (key "none" for those without one). */
@@ -62,13 +64,13 @@ export class EnrollmentService {
     let row: Row;
     if (existing) {
       [row] = await tx.update(enrollments)
-        .set({ status: 'active', cohortId: cohort?.id ?? null, fullName: r.fullName, updatedAt: new Date() })
+        .set({ status: 'active', cohortId: cohort?.id ?? null, fullName: r.fullName, locale: r.locale, updatedAt: new Date() })
         .where(eq(enrollments.id, existing.id))
         .returning() as [Row];
     } else {
       [row] = await tx.insert(enrollments).values({
         organizationId: r.organizationId, programId: r.programId, applicationId: r.applicationId,
-        userId: r.userId, fullName: r.fullName, cohortId: cohort?.id ?? null,
+        userId: r.userId, fullName: r.fullName, locale: r.locale, cohortId: cohort?.id ?? null,
       }).returning() as [Row];
     }
     await tx.insert(enrollmentHistory).values({

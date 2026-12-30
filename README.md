@@ -2,7 +2,7 @@
 
 Multi-tenant platform for running organizations and their educational programs. The pilot builds the **Program Workspace** first. The design is in the System Architecture Document (Claude Doc), and the decisions are in [docs/adr](docs/adr/README.md).
 
-## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment) done
+## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment) and Phase 3 (Delivery) done
 
 Done:
 - Monorepo (pnpm + Turborepo): `apps/api` (NestJS), `packages/db` (Drizzle schema and migrations), `packages/contracts` (Zod).
@@ -41,7 +41,9 @@ Phase 3 (delivery) so far:
 
 - Participant portal (`/{locale}/me`, linked as "My programs"): everything a person applied to or takes part in, in any organization. For each program: their group, the next sessions with a join link (cancelled ones marked), their attendance, required courses completed, past sessions with their own attendance, and offers waiting for an answer. People who are not staff anywhere land here after signing in. The cross-organization list comes from one narrow database function, `my_participation()`, which returns only the signed-in person's own rows; everything else is read inside each organization's own tenant.
 
-Next in Phase 3: session reminders by email.
+- Session reminders: participants get an email a day before each session (time in the program's zone, join link or room, link to their programs), in the language they accepted their place in. When a session still ahead is cancelled, moved to a new time or put back on, they are told, and a moved session is reminded again at its new time. Each API process checks every `SESSION_REMINDER_POLL_SECONDS` (60; 0 turns it off); a session is locked and marked in the same transaction that queues its emails, so running several processes never sends a reminder twice. The emails go through the outbox like all others.
+
+Phase 3 is done.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

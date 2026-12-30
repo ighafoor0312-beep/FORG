@@ -1,5 +1,5 @@
 import {
-  formatCalendarDate, formatInstantLong, renderApplicationReceived, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSignInCode, type Mailer,
+  formatCalendarDate, formatInstantLong, renderApplicationReceived, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSessionChanged, renderSessionReminder, renderSignInCode, type Mailer,
 } from '../mail/index.js';
 import { GiveUp, type Handlers } from './outbox-worker.js';
 
@@ -23,6 +23,25 @@ export function createHandlers(mailer: Mailer, webBaseUrl = 'http://localhost:30
       const link = `${webBaseUrl}/${locale}/p/${orgSlug}/${programId}/apply`;
       const starts = startsOn ? formatCalendarDate(startsOn, locale) : null;
       await mailer.send({ to, ...renderEnrollmentWelcome(locale, { ...w, link, starts }), tag: 'enrollment-welcome' });
+    },
+    'email.session_reminder': async ({ to, locale, startsAt, durationMinutes, timezone, ...s }) => {
+      // A reminder for a session that has already begun helps nobody.
+      if (new Date(startsAt).getTime() <= Date.now()) throw new GiveUp('Session started before the reminder went out');
+      await mailer.send({
+        to, tag: 'session-reminder',
+        ...renderSessionReminder(locale, {
+          ...s, when: formatInstantLong(new Date(startsAt), timezone, locale), minutes: new Intl.NumberFormat(locale).format(durationMinutes), link: `${webBaseUrl}/${locale}/me`,
+        }),
+      });
+    },
+    'email.session_changed': async ({ to, locale, startsAt, previousStartsAt, durationMinutes, timezone, ...s }) => {
+      await mailer.send({
+        to, tag: `session-${s.change}`,
+        ...renderSessionChanged(locale, {
+          ...s, when: formatInstantLong(new Date(startsAt), timezone, locale), minutes: new Intl.NumberFormat(locale).format(durationMinutes), link: `${webBaseUrl}/${locale}/me`,
+          previous: previousStartsAt ? formatInstantLong(new Date(previousStartsAt), timezone, locale) : null,
+        }),
+      });
     },
     'email.review_assigned': async ({ to, locale, programName, label, orgSlug, applicationId }) => {
       const link = `${webBaseUrl}/${locale}/o/${orgSlug}/applications/${applicationId}`;

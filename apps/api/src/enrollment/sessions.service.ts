@@ -9,6 +9,7 @@ import type { TenantContext } from '../common/request.js';
 import { abilityFor, cohortRef } from '../access/index.js';
 import { AuditService } from '../audit/index.js';
 import { findCohort, findProgram, type CohortSummary } from '../programs/index.js';
+import { queueChangeNotices, REMINDER_LEAD_MS } from './notices.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notFound = () => new NotFoundException({ detail: 'Not found.' });
@@ -106,7 +107,20 @@ export class SessionsService {
         return (a instanceof Date ? a.getTime() : a) !== (b instanceof Date ? b.getTime() : b);
       });
       if (!keys.length) return (await this.views(tx, [row]))[0]!;
+      // Participants hear about changes to sessions still ahead: cancelled, back on, or at a new time.
+      // A moved or restored session is reminded again, unless the notice itself comes within a day of it.
+      const now = Date.now();
+      const next = { ...row, ...changes } as SessionRow;
+      const ahead = next.startsAt.getTime() > now;
+      const change = row.status === 'scheduled' && next.status === 'cancelled' ? (row.startsAt.getTime() > now ? 'cancelled' : null)
+        : row.status === 'cancelled' && next.status === 'scheduled' ? (ahead ? 'restored' : null)
+        : next.status === 'scheduled' && keys.includes('startsAt') && ahead ? 'moved'
+        : null;
+      if (change === 'moved' || change === 'restored') {
+        changes.reminderSentAt = next.startsAt.getTime() - now <= REMINDER_LEAD_MS ? new Date() : null;
+      }
       const [updated] = await tx.update(classSessions).set({ ...changes, updatedAt: new Date() }).where(eq(classSessions.id, row.id)).returning();
+      if (change) await queueChangeNotices(tx, updated!, change, change === 'moved' ? row.startsAt : null);
       const json = (v: unknown) => (v instanceof Date ? v.toISOString() : v);
       await this.audit.record(tx, t, {
         action: keys.includes('status') ? `class_session.${updated!.status}` : 'class_session.updated',

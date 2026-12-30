@@ -28,7 +28,7 @@ export const MODULE_DEPS = {
   portal: ['identity', 'programs', 'enrollment'],
   programs: ['identity', 'tenancy', 'access', 'audit'],
   consents: ['identity', 'tenancy', 'access', 'audit'],
-  enrollment: ['identity', 'tenancy', 'access', 'audit', 'programs'],
+  enrollment: ['identity', 'tenancy', 'access', 'audit', 'programs', 'outbox'],
   applications: ['identity', 'tenancy', 'access', 'audit', 'programs', 'outbox', 'consents', 'enrollment'],
   // Entry points: nothing imports them except the tests.
   worker: ['outbox', 'mail'],

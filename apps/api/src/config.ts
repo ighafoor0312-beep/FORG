@@ -11,6 +11,8 @@ const Env = z.object({
   SESSION_MAX_DAYS: z.coerce.number().positive().default(7),
   /** Comma-separated origins allowed to make state-changing requests with the session cookie. */
   ALLOWED_ORIGINS: z.string().default('http://localhost:3000'),
+  /** How often each API process checks for sessions due a reminder email. 0 turns reminders off. */
+  SESSION_REMINDER_POLL_SECONDS: z.coerce.number().int().min(0).default(60),
   /** Sign-in code requests per IP per minute. */
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
 });

@@ -159,3 +159,69 @@ const enrollmentWelcome: Record<Locale, (w: Welcome) => { subject: string; text:
 export function renderEnrollmentWelcome(locale: Locale, w: Welcome) {
   return enrollmentWelcome[locale](w);
 }
+
+/** Details already formatted for the reader: `when` in their language and the program's zone, named. */
+interface SessionMail {
+  name: string; title: string; programName: string; organizationName: string;
+  when: string; /** Already written in the reader's digits. */ minutes: string; location: string; link: string;
+}
+
+const placeLine: Record<Locale, (location: string) => string> = {
+  en: (l) => (/^https?:\/\//i.test(l) ? `Join here: ${l}` : `Place: ${l}`),
+  'fa-AF': (l) => (/^https?:\/\//i.test(l) ? `لینک پیوستن: ${l}` : `جای: ${l}`),
+  ps: (l) => (/^https?:\/\//i.test(l) ? `د ګډون لینک: ${l}` : `ځای: ${l}`),
+};
+const place = (locale: Locale, location: string) => (location ? `\n${placeLine[locale](location)}` : '');
+
+const sessionReminder: Record<Locale, (s: SessionMail) => { subject: string; text: string }> = {
+  en: (s) => ({
+    subject: `Reminder: ${s.title}, ${s.when}`,
+    text: `Hello ${s.name},\n\nThis is a reminder of your next session in ${s.programName} (${s.organizationName}).\n\n${s.title}\n${s.when}, ${s.minutes} minutes${place('en', s.location)}\n\nAll your sessions: ${s.link}`,
+  }),
+  'fa-AF': (s) => ({
+    subject: `یادآوری: ${s.title}، ${s.when}`,
+    text: `سلام ${s.name}،\n\nیادآوری جلسهٔ بعدی شما در ${s.programName} (${s.organizationName}).\n\n${s.title}\n${s.when}، ${s.minutes} دقیقه${place('fa-AF', s.location)}\n\nهمهٔ جلسه‌های شما: ${s.link}`,
+  }),
+  ps: (s) => ({
+    subject: `یادونه: ${s.title}، ${s.when}`,
+    text: `سلام ${s.name}،\n\nدا په ${s.programName} (${s.organizationName}) کې ستاسو د راتلونکې غونډې یادونه ده.\n\n${s.title}\n${s.when}، ${s.minutes} دقیقې${place('ps', s.location)}\n\nستاسو ټولې غونډې: ${s.link}`,
+  }),
+};
+
+export function renderSessionReminder(locale: Locale, s: SessionMail) {
+  return sessionReminder[locale](s);
+}
+
+export type SessionChange = 'cancelled' | 'moved' | 'restored';
+
+/** `previous`: the old time, when the session moved. */
+const sessionChanged: Record<Locale, (s: SessionMail & { change: SessionChange; previous: string | null }) => { subject: string; text: string }> = {
+  en: (s) => ({
+    subject: { cancelled: `Cancelled: ${s.title}, ${s.when}`, moved: `New time: ${s.title}, ${s.when}`, restored: `Back on: ${s.title}, ${s.when}` }[s.change],
+    text: `Hello ${s.name},\n\n${{
+      cancelled: `The session "${s.title}" in ${s.programName} on ${s.when} has been cancelled.`,
+      moved: `The session "${s.title}" in ${s.programName} has moved${s.previous ? ` from ${s.previous}` : ''}.\n\nNew time: ${s.when}, ${s.minutes} minutes${place('en', s.location)}`,
+      restored: `The session "${s.title}" in ${s.programName} will take place after all.\n\n${s.when}, ${s.minutes} minutes${place('en', s.location)}`,
+    }[s.change]}\n\nAll your sessions: ${s.link}`,
+  }),
+  'fa-AF': (s) => ({
+    subject: { cancelled: `لغو شد: ${s.title}، ${s.when}`, moved: `زمان تازه: ${s.title}، ${s.when}`, restored: `برگزار می‌شود: ${s.title}، ${s.when}` }[s.change],
+    text: `سلام ${s.name}،\n\n${{
+      cancelled: `جلسهٔ «${s.title}» در ${s.programName} در ${s.when} لغو شد.`,
+      moved: `زمان جلسهٔ «${s.title}» در ${s.programName}${s.previous ? ` از ${s.previous}` : ''} تغییر کرد.\n\nزمان تازه: ${s.when}، ${s.minutes} دقیقه${place('fa-AF', s.location)}`,
+      restored: `جلسهٔ «${s.title}» در ${s.programName} با این حال برگزار می‌شود.\n\n${s.when}، ${s.minutes} دقیقه${place('fa-AF', s.location)}`,
+    }[s.change]}\n\nهمهٔ جلسه‌های شما: ${s.link}`,
+  }),
+  ps: (s) => ({
+    subject: { cancelled: `لغوه شوه: ${s.title}، ${s.when}`, moved: `نوی وخت: ${s.title}، ${s.when}`, restored: `بیا کېږي: ${s.title}، ${s.when}` }[s.change],
+    text: `سلام ${s.name}،\n\n${{
+      cancelled: `په ${s.programName} کې د ${s.when} غونډه «${s.title}» لغوه شوه.`,
+      moved: `په ${s.programName} کې د «${s.title}» غونډې وخت${s.previous ? ` له ${s.previous} څخه` : ''} بدل شو.\n\nنوی وخت: ${s.when}، ${s.minutes} دقیقې${place('ps', s.location)}`,
+      restored: `په ${s.programName} کې غونډه «${s.title}» بیا هم جوړېږي.\n\n${s.when}، ${s.minutes} دقیقې${place('ps', s.location)}`,
+    }[s.change]}\n\nستاسو ټولې غونډې: ${s.link}`,
+  }),
+};
+
+export function renderSessionChanged(locale: Locale, s: SessionMail & { change: SessionChange; previous: string | null }) {
+  return sessionChanged[locale](s);
+}

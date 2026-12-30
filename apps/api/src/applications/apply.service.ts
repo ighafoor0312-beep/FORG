@@ -150,7 +150,7 @@ export class ApplyService {
       });
       if (answer === 'accepted') {
         const enrolled = await EnrollmentService.enroll(s.tx, {
-          organizationId: s.org.id, programId, applicationId: s.row!.id, userId: auth.userId, fullName: s.row!.fullName,
+          organizationId: s.org.id, programId, applicationId: s.row!.id, userId: auth.userId, fullName: s.row!.fullName, locale: consent!.locale,
         });
         await this.audit.record(s.tx, tenant, {
           action: enrolled.rejoined ? 'enrollment.rejoined' : 'enrollment.created', targetType: 'enrollment', targetId: enrolled.id,

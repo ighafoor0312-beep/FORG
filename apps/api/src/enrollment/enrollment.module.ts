@@ -5,11 +5,13 @@ import { PermissionGuard } from '../access/index.js';
 import { TenantGuard } from '../tenancy/index.js';
 import { EnrollmentController } from './enrollment.controller.js';
 import { EnrollmentService } from './enrollment.service.js';
+import { SessionsController } from './sessions.controller.js';
+import { SessionsService } from './sessions.service.js';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [EnrollmentController],
-  providers: [EnrollmentService, TenantGuard, PermissionGuard, AuditService],
+  controllers: [EnrollmentController, SessionsController],
+  providers: [EnrollmentService, SessionsService, TenantGuard, PermissionGuard, AuditService],
   exports: [EnrollmentService],
 })
 export class EnrollmentModule {}

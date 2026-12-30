@@ -119,6 +119,9 @@ export default async function CohortsPage({ params, searchParams }: PageProps<'/
                   </div>
                 ))}
               </dl>
+              <Link href={`/${locale}/o/${org}/programs/${p.id}/cohorts/${c.id}`} className="block text-sm font-medium text-blue-700 underline">
+                {t('sessionsLink')}
+              </Link>
               {manage && (
                 <>
                   <details className="rounded-md border border-slate-200 p-3">

@@ -78,20 +78,35 @@ export class AuthService {
   }
 
   /** Returns the session's user, sliding the idle expiry forward. */
-  async resolveSession(token: string) {
+  /**
+   * The session behind a cookie, if it is still valid. Sessions slide: use extends
+   * them by SESSION_IDLE_HOURS (written at most every few minutes), but never past
+   * SESSION_MAX_DAYS after sign-in. `extendedUntil` is set when the expiry moved, so
+   * the caller can renew the cookie to match.
+   */
+  async resolveSession(token: string, now = new Date()) {
     const [row] = await this.db
       .select({ session: sessions, user: users })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
-      .where(and(eq(sessions.tokenHash, sha256(token)), isNull(sessions.revokedAt), gt(sessions.expiresAt, new Date())));
+      .where(and(eq(sessions.tokenHash, sha256(token)), isNull(sessions.revokedAt), gt(sessions.expiresAt, now)));
     if (!row || row.user.status !== 'active') return null;
-    if (Date.now() - row.session.lastSeenAt.getTime() > TOUCH_AFTER_MS) {
+    const hardLimit = this.hardLimit(row.session.createdAt);
+    if (hardLimit <= now) return null;
+    let extendedUntil: Date | null = null;
+    if (now.getTime() - row.session.lastSeenAt.getTime() > TOUCH_AFTER_MS) {
+      const idle = new Date(now.getTime() + this.config.SESSION_IDLE_HOURS * 3600 * 1000);
+      extendedUntil = idle < hardLimit ? idle : hardLimit;
       await this.db
         .update(sessions)
-        .set({ lastSeenAt: new Date(), expiresAt: this.idleExpiry() })
+        .set({ lastSeenAt: now, expiresAt: extendedUntil })
         .where(eq(sessions.id, row.session.id));
     }
-    return { sessionId: row.session.id, userId: row.user.id, email: row.user.email };
+    return { sessionId: row.session.id, userId: row.user.id, email: row.user.email, extendedUntil };
+  }
+
+  private hardLimit(createdAt: Date) {
+    return new Date(createdAt.getTime() + this.config.SESSION_MAX_DAYS * 24 * 3600 * 1000);
   }
 
   async revokeSession(sessionId: string) {

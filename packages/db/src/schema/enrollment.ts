@@ -1,4 +1,5 @@
-import { foreignKey, index, pgEnum, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
 import { users } from './platform.js';
 import { cohorts, programs } from './programs.js';
@@ -70,4 +71,62 @@ export const enrollmentHistory = pgTable('enrollment_history', {
     foreignColumns: [enrollments.organizationId, enrollments.id],
   }).onDelete('cascade'),
   index('enrollment_history_enrollment_idx').on(t.enrollmentId, t.createdAt),
+]);
+
+// ---------- Class sessions and attendance (owned by the enrollment module) ----------
+
+/** A cancelled session stays listed (participants were told about it) but takes no attendance. */
+export const classSessionStatus = pgEnum('class_session_status', ['scheduled', 'cancelled']);
+
+/** One meeting of a cohort: a class, workshop or mentoring call. */
+export const classSessions = pgTable('class_sessions', {
+  id: id(),
+  organizationId: uuid('organization_id').notNull(),
+  programId: uuid('program_id').notNull(),
+  cohortId: uuid('cohort_id').notNull(),
+  title: text('title').notNull(),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  durationMinutes: integer('duration_minutes').notNull(),
+  /** A room, or a link to the online meeting. */
+  location: text('location').notNull().default(''),
+  notes: text('notes').notNull().default(''),
+  status: classSessionStatus('status').notNull().default('scheduled'),
+  createdBy: uuid('created_by'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  foreignKey({
+    name: 'class_sessions_cohort_fk',
+    columns: [t.organizationId, t.programId, t.cohortId],
+    foreignColumns: [cohorts.organizationId, cohorts.programId, cohorts.id],
+  }).onDelete('cascade'),
+  unique('class_sessions_org_id_key').on(t.organizationId, t.id),
+  index('class_sessions_cohort_starts_idx').on(t.cohortId, t.startsAt),
+  check('class_sessions_duration', sql`${t.durationMinutes} between 5 and 720`),
+]);
+
+export const attendanceStatus = pgEnum('attendance_status', ['present', 'late', 'absent', 'excused']);
+
+/** Whether one participant came to one session. Corrected in place; every change is in the audit log. */
+export const attendance = pgTable('attendance', {
+  organizationId: uuid('organization_id').notNull(),
+  sessionId: uuid('session_id').notNull(),
+  enrollmentId: uuid('enrollment_id').notNull(),
+  status: attendanceStatus('status').notNull(),
+  recordedBy: uuid('recorded_by').notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  primaryKey({ name: 'attendance_pk', columns: [t.sessionId, t.enrollmentId] }),
+  foreignKey({
+    name: 'attendance_session_fk',
+    columns: [t.organizationId, t.sessionId],
+    foreignColumns: [classSessions.organizationId, classSessions.id],
+  }).onDelete('cascade'),
+  foreignKey({
+    name: 'attendance_enrollment_fk',
+    columns: [t.organizationId, t.enrollmentId],
+    foreignColumns: [enrollments.organizationId, enrollments.id],
+  }).onDelete('cascade'),
+  index('attendance_enrollment_idx').on(t.enrollmentId),
 ]);

@@ -5,7 +5,10 @@ const Env = z.object({
   DATABASE_URL: z.url(),
   PORT: z.coerce.number().int().default(3001),
   COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  /** A session ends after this many hours without use. Each use extends it. */
   SESSION_IDLE_HOURS: z.coerce.number().positive().default(12),
+  /** And in any case this many days after sign-in, however active it is. */
+  SESSION_MAX_DAYS: z.coerce.number().positive().default(7),
   /** Comma-separated origins allowed to make state-changing requests with the session cookie. */
   ALLOWED_ORIGINS: z.string().default('http://localhost:3000'),
   /** Sign-in code requests per IP per minute. */

@@ -5,7 +5,7 @@ import { ZodPipe } from '../common/zod.pipe.js';
 import type { AppRequest } from '../common/request.js';
 import { CONFIG, type AppConfig } from '../config.js';
 import { AuthService } from './auth.service.js';
-import { SESSION_COOKIE, SessionGuard } from './session.guard.js';
+import { SESSION_COOKIE, SessionGuard, sessionCookieOptions } from './session.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -22,13 +22,7 @@ export class AuthController {
   @HttpCode(200)
   async verify(@Body(new ZodPipe(VerifyCodeInput)) body: VerifyCodeInput, @Res({ passthrough: true }) res: Response) {
     const { token, userId } = await this.auth.verifyCode(body.email, body.code);
-    res.cookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      secure: this.config.COOKIE_SECURE,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: this.config.SESSION_IDLE_HOURS * 3600 * 1000,
-    });
+    res.cookie(SESSION_COOKIE, token, sessionCookieOptions(this.config, new Date(Date.now() + this.config.SESSION_IDLE_HOURS * 3600 * 1000)));
     return { userId };
   }
 

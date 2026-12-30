@@ -7,7 +7,7 @@ Multi-tenant platform for running organizations and their educational programs. 
 Done:
 - Monorepo (pnpm + Turborepo): `apps/api` (NestJS), `packages/db` (Drizzle schema and migrations), `packages/contracts` (Zod).
 - Tenancy: `organization_id` on tenant tables, composite foreign keys, PostgreSQL row-level security, and an API database role that cannot bypass it.
-- Passwordless sign-in with email codes, server-side sessions, an origin check for CSRF, and rate limits.
+- Passwordless sign-in with email codes, server-side sessions, an origin check for CSRF, and rate limits. Sessions end after `SESSION_IDLE_HOURS` (12) without use and in any case `SESSION_MAX_DAYS` (7) after sign-in; the cookie is renewed as the session is extended.
 - Outbox worker: emails are queued in the same transaction as the change and sent by a separate process with retries. Postmark in production, sign-in emails in English, Dari or Pashto. Go-live steps: [docs/operations/email.md](docs/operations/email.md).
 - Memberships and roles scoped to an organization, with permissions defined in CASL.
 - Append-only audit log.
@@ -32,7 +32,12 @@ Phase 2 so far:
 
 - Cohorts and enrollment (`programs` owns cohorts, new `enrollment` module): managers add cohorts to a program (name, places, dates) and choose each cohort's instructors and mentors from the staff. Accepting an offer enrolls the participant and places them in the cohort with the most free places, in the same transaction; if every cohort is full they wait under "Not in a cohort" until a manager moves them. A welcome email goes out in the participant's language, and the apply page shows their group and its dates. Instructors and mentors see only the participants of their own cohorts. Withdrawing consent to take part ends the enrollment; withdrawing consent to processing also erases the participant's name from it. Every status and cohort change is kept as history the API cannot rewrite. Staff screen: `/{locale}/o/{org}/programs/{id}/cohorts` (works without JavaScript).
 
-Phase 2 is done. Next, Phase 3 (delivery): class sessions and attendance, progress records (participants can submit their own, which count once staff verify them), and the participant portal.
+Phase 2 is done.
+
+Phase 3 (delivery) so far:
+- Class sessions and attendance (`enrollment` module): a cohort's instructors and mentors, the program's managers and admins schedule sessions (start time entered in the program's time zone, length, room or meeting link, notes) and cancel them; cancelled sessions stay listed and are never deleted. Attendance (present, late, absent, excused) is taken once a session has started, for the cohort's participants, and can be corrected; people who moved to another cohort keep their past records. Every change is in the audit log without names. Staff screens: `/{locale}/o/{org}/programs/{id}/cohorts/{cohortId}` and its sessions, without JavaScript.
+
+Next in Phase 3: progress records (participants can submit their own, which count once staff verify them), the participant portal, and session reminders.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

@@ -14,6 +14,7 @@ describe('cross-tenant isolation', () => {
   let ownerA: ReturnType<typeof request.agent>;
   let betaProgram: string;
   let betaCohort: string;
+  let betaSession: string;
   let alphaProgram: string;
 
   beforeAll(async () => {
@@ -24,6 +25,8 @@ describe('cross-tenant isolation', () => {
     const ownerB = await signIn(ctx, beta.ownerEmail);
     betaProgram = (await ownerB.post(`/api/v1/o/${beta.slug}/programs`).send({ name: 'Beta program' }).expect(201)).body.id;
     betaCohort = (await ownerB.post(`/api/v1/o/${beta.slug}/programs/${betaProgram}/cohorts`).send({ name: 'Beta cohort' }).expect(201)).body.id;
+    betaSession = (await ownerB.post(`/api/v1/o/${beta.slug}/cohorts/${betaCohort}/class-sessions`)
+      .send({ title: 'Beta lesson', startsAt: new Date().toISOString(), durationMinutes: 60 }).expect(201)).body.id;
     alphaProgram = (await ownerA.post(`/api/v1/o/${alpha.slug}/programs`).send({ name: 'Alpha program' }).expect(201)).body.id;
   });
   afterAll(() => ctx.close());
@@ -69,6 +72,13 @@ describe('cross-tenant isolation', () => {
     await ownerA.get(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/enrollments`).expect(404);
     await ownerA.patch(`/api/v1/o/${alpha.slug}/cohorts/${betaCohort}`).send({ name: 'Hijacked' }).expect(404);
     await ownerA.put(`/api/v1/o/${alpha.slug}/cohorts/${betaCohort}/staff`).send({ instructorIds: [], mentorIds: [] }).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/cohorts/${betaCohort}/class-sessions`).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/cohorts/${betaCohort}/class-sessions`)
+      .send({ title: 'Intrusion', startsAt: new Date().toISOString(), durationMinutes: 60 }).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/class-sessions/${betaSession}`).expect(404);
+    await ownerA.patch(`/api/v1/o/${alpha.slug}/class-sessions/${betaSession}`).send({ status: 'cancelled' }).expect(404);
+    await ownerA.put(`/api/v1/o/${alpha.slug}/class-sessions/${betaSession}/attendance`)
+      .send({ records: [{ enrollmentId: betaSession, status: 'present' }] }).expect(404);
     await request(ctx.app.getHttpServer()).get(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}`).expect(404);
   });
 

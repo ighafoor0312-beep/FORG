@@ -120,6 +120,20 @@
       "when": 1798625766877,
       "tag": "0016_enrollment_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798627302674,
+      "tag": "0017_class_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798627305007,
+      "tag": "0018_class_sessions_rls",
+      "breakpoints": true
     }
   ]
 }

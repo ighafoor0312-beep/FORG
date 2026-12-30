@@ -535,6 +535,69 @@
       "not_active": "Only participants who are taking part can be moved.",
       "forbidden": "Only this program’s managers and administrators can do this.",
       "unavailable": "Something went wrong. Please try again."
+    },
+    "sessionsLink": "Sessions and attendance"
+  },
+  "Sessions": {
+    "title": "Sessions: {cohort}",
+    "timesIn": "Times are shown in {zone}.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming sessions.",
+    "noPast": "No past sessions yet.",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "cancelledBadge": "Cancelled",
+    "noAttendanceYet": "Attendance not taken yet",
+    "counts": {
+      "present": "{count} present",
+      "late": "{count} late",
+      "absent": "{count} absent",
+      "excused": "{count} excused"
+    },
+    "add": "Add a session",
+    "create": "Add session",
+    "edit": "Edit session",
+    "save": "Save session",
+    "fields": {
+      "title": "Title",
+      "startsAt": "Starts",
+      "startsAtHint": "In {zone}, the program’s time zone.",
+      "duration": "Length (minutes)",
+      "location": "Place or meeting link",
+      "locationHint": "A room, or a link participants open to join online.",
+      "notes": "Notes for participants"
+    },
+    "attendance": "Attendance",
+    "nobodyInCohort": "There are no participants in this cohort yet.",
+    "notStartedYet": "You can take attendance once the session has started.",
+    "cancelledNoAttendance": "This session was cancelled, so no attendance is taken.",
+    "statuses": {
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused"
+    },
+    "leftCohort": "(no longer in this cohort)",
+    "erased": "(details erased)",
+    "attendanceHint": "People you leave unmarked are not recorded. You can correct attendance later.",
+    "saveAttendance": "Save attendance",
+    "cancel": "Cancel session",
+    "restore": "Restore session",
+    "cancelHint": "Cancelled sessions stay in the list, so participants can see what changed.",
+    "notices": {
+      "created": "Session added.",
+      "updated": "Session saved.",
+      "cancelled": "Session cancelled.",
+      "restored": "Session restored.",
+      "attendance": "Attendance saved."
+    },
+    "errors": {
+      "invalid": "Please check the title, start time and length (5 to 720 minutes).",
+      "not_started": "Attendance can be taken once the session has started.",
+      "cancelled": "This session was cancelled.",
+      "not_in_cohort": "Someone in the list is no longer a participant of this cohort. Reload the page and try again.",
+      "forbidden": "Only this cohort’s instructors and mentors and the program’s managers can do this.",
+      "unavailable": "Something went wrong. Please try again."
     }
   }
 }

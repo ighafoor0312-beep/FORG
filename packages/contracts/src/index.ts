@@ -614,3 +614,62 @@ export interface MyEnrollmentView {
   enrolledAt: string;
   cohort: { name: string; startsOn: string | null; endsOn: string | null } | null;
 }
+
+// ---------- Class sessions and attendance ----------
+
+export const ClassSessionStatus = z.enum(['scheduled', 'cancelled']);
+export type ClassSessionStatus = z.infer<typeof ClassSessionStatus>;
+
+const sessionFields = {
+  title: z.string().trim().min(1).max(200),
+  startsAt: Instant,
+  durationMinutes: z.number().int().min(5).max(720),
+  location: z.string().trim().max(500),
+  notes: z.string().trim().max(2000),
+};
+
+export const CreateSessionInput = z.object({
+  ...sessionFields,
+  location: sessionFields.location.default(''),
+  notes: sessionFields.notes.default(''),
+}).strict();
+export type CreateSessionInput = z.infer<typeof CreateSessionInput>;
+
+/** Any subset of fields; cancelling (or restoring) is a status change. */
+export const UpdateSessionInput = z.object({ ...sessionFields, status: ClassSessionStatus }).partial().strict();
+export type UpdateSessionInput = z.infer<typeof UpdateSessionInput>;
+
+export const AttendanceStatus = z.enum(['present', 'late', 'absent', 'excused']);
+export type AttendanceStatus = z.infer<typeof AttendanceStatus>;
+
+export const AttendanceInput = z.object({
+  records: z.array(z.object({ enrollmentId: z.uuid(), status: AttendanceStatus }).strict()).min(1).max(500),
+}).strict();
+export type AttendanceInput = z.infer<typeof AttendanceInput>;
+
+export interface ClassSessionView {
+  id: string;
+  cohortId: string;
+  title: string;
+  startsAt: string;
+  durationMinutes: number;
+  location: string;
+  notes: string;
+  status: ClassSessionStatus;
+  /** Attendance recorded so far, by status. */
+  attendance: Record<AttendanceStatus, number>;
+}
+
+export interface CohortSessionsView {
+  cohort: { id: string; programId: string; name: string };
+  program: { id: string; name: string; timezone: string };
+  items: ClassSessionView[];
+  /** Whether the caller may add sessions and take attendance in this cohort. */
+  canRecord: boolean;
+}
+
+/** One session with the participants whose attendance can be taken. */
+export interface SessionDetailView extends CohortSessionsView {
+  session: ClassSessionView;
+  roster: { enrollmentId: string; fullName: string; inCohort: boolean; status: AttendanceStatus | null }[];
+}

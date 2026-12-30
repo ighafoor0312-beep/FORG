@@ -1,7 +1,8 @@
 import { AbilityBuilder, createMongoAbility, subject, type ForcedSubject, type MongoAbility } from '@casl/ability';
 import type { TenantContext } from '../common/request.js';
 
-export type Action = 'manage' | 'read' | 'create' | 'update' | 'delete';
+/** record: take attendance, schedule sessions and enter progress in a cohort. */
+export type Action = 'manage' | 'read' | 'create' | 'update' | 'delete' | 'record';
 export type SubjectName = 'Organization' | 'Member' | 'OwnerRole' | 'AuditLog' | 'Program' | 'Cohort' | 'all';
 /** A program record, for rules that depend on which program it is. */
 export type ProgramRef = ForcedSubject<'Program'> & { id: string };
@@ -41,18 +42,18 @@ export function abilityFor(tenant: TenantContext): AppAbility {
   if (managedPrograms.length) {
     can('update', 'Program', { id: { $in: managedPrograms } });
     // Managing a program includes its cohorts, their staff and its participants.
-    can(['read', 'create', 'update'], 'Cohort', { programId: { $in: managedPrograms } });
+    can(['read', 'create', 'update', 'record'], 'Cohort', { programId: { $in: managedPrograms } });
   }
   // Instructors and mentors see the cohorts they are assigned to, and the participants in them.
   const cohorts = staffedCohorts(tenant);
-  if (cohorts.length) can('read', 'Cohort', { id: { $in: cohorts } });
+  if (cohorts.length) can(['read', 'record'], 'Cohort', { id: { $in: cohorts } });
 
   if (orgRoles.has('org_admin')) {
     can('update', 'Organization');
     can(['create', 'update', 'delete'], 'Member');
     can('read', 'AuditLog');
     can(['create', 'update'], 'Program');
-    can(['read', 'create', 'update'], 'Cohort');
+    can(['read', 'create', 'update', 'record'], 'Cohort');
   }
   if (orgRoles.has('org_owner')) {
     can('manage', 'all');

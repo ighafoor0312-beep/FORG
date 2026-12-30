@@ -1,0 +1,76 @@
+# DigitalOcean App Platform spec for FOROZ staging.
+#   doctl apps create --spec .do/app.yaml        (first time)
+#   doctl apps update <app-id> --spec .do/app.yaml
+# Secrets are NOT in this file: set the values marked SECRET in the control panel
+# (Settings > App-Level Environment Variables, "Encrypt"), as described in
+# docs/operations/staging-digitalocean.md.
+name: foroz-staging
+region: fra
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+
+envs:
+  - key: NODE_ENV
+    value: production
+  - key: DATABASE_CA_CERT          # the database cluster's CA certificate (PEM)
+    type: SECRET
+    scope: RUN_TIME
+
+services:
+  - name: web
+    dockerfile_path: Dockerfile
+    github: { repo: ighafoor0312-beep/FORG, branch: main, deploy_on_push: true }
+    run_command: sh -c "cd apps/web && exec node_modules/.bin/next start --port 3000"
+    http_port: 3000
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
+    routes: [{ path: / }]
+    health_check: { http_path: /healthz }
+    envs:
+      - { key: API_INTERNAL_URL, value: "http://api:3001/api/v1" }
+      - { key: CLIENT_IP_HEADER, value: do-connecting-ip }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: WEB_BASE_URL, value: "${APP_URL}" }
+
+  - name: api
+    dockerfile_path: Dockerfile
+    github: { repo: ighafoor0312-beep/FORG, branch: main, deploy_on_push: true }
+    run_command: sh -c "cd apps/api && exec node dist/main.js"
+    # Private: only the web app reaches it, over the app's internal network.
+    internal_ports: [3001]
+    instance_count: 2
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check: { http_path: /api/v1/health, port: 3001 }
+    envs:
+      - { key: PORT, value: "3001" }
+      - { key: ALLOWED_ORIGINS, value: "${APP_URL}" }
+      - { key: DATABASE_URL, type: SECRET }            # login role in foroz_app
+      - { key: FIELD_ENCRYPTION_KEY, type: SECRET }    # openssl rand -base64 32
+      - { key: COOKIE_SECURE, value: "true" }
+
+workers:
+  - name: worker
+    dockerfile_path: Dockerfile
+    github: { repo: ighafoor0312-beep/FORG, branch: main, deploy_on_push: true }
+    run_command: sh -c "cd apps/api && exec node dist/worker/main.js"
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - { key: DATABASE_WORKER_URL, type: SECRET }     # login role in foroz_worker
+      - { key: MAIL_PROVIDER, value: postmark }
+      - { key: POSTMARK_SERVER_TOKEN, type: SECRET }   # staging: the test token, see docs
+      - { key: MAIL_FROM, value: "FOROZ <no-reply@foroz.me>" }
+      - { key: WEB_BASE_URL, value: "${APP_URL}" }
+
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY                 # runs before each deploy; a failure stops the deploy
+    dockerfile_path: Dockerfile
+    github: { repo: ighafoor0312-beep/FORG, branch: main, deploy_on_push: true }
+    run_command: sh -c "cd packages/db && exec node dist/migrate-cli.js"
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - { key: DATABASE_ADMIN_URL, type: SECRET }      # doadmin, for migrations only
+      - { key: DATABASE_APP_LOGIN, value: foroz_api }          # given foroz_app
+      - { key: DATABASE_WORKER_LOGIN, value: foroz_worker_login } # given foroz_worker

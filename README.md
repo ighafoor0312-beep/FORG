@@ -64,6 +64,8 @@ Phase 5 (pilot readiness) so far, details in `docs/operations/`:
 
 - Two-step sign-in for organization owners, admins and program managers (ADR-005): an authenticator app (QR code to set up) plus one-time recovery codes, enforced by the API for every request to the organization; `SECOND_FACTOR_ROLES` sets which roles; `reset-second-factor` for a lost phone.
 
+- Staging on DigitalOcean (Frankfurt): one `Dockerfile` for every part, the App Platform spec in `.do/app.yaml` (web public; API private; worker; migrations before each deploy), managed PostgreSQL verified against its own CA (`DATABASE_CA_CERT`). Steps in [docs/operations/staging-digitalocean.md](docs/operations/staging-digitalocean.md).
+
 Still open for go-live: an outside security test, and the hosting and pilot-program decisions that only FOROZ can make.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).

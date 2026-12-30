@@ -73,5 +73,5 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except API routes, Next internals and files with an extension.
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  matcher: ['/((?!api|healthz|_next|_vercel|.*\\..*).*)'],
 };

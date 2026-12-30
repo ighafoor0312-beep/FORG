@@ -48,6 +48,8 @@ Secrets go in the platform's secret store, never in git or the database.
 4. Start the processes; check `/api/v1/health` (from the private network) and the web app's home page.
 5. Run the restore drill against the first backup (see `backups-and-restore.md`) before real applicants arrive.
 
+For the DigitalOcean staging setup, step by step, see [staging-digitalocean.md](staging-digitalocean.md).
+
 ## Two-step sign-in: lost phone
 
 Owners, admins and program managers sign in with an email code and then a code from an authenticator app. Someone who lost both their phone and their recovery codes asks an operator, who first confirms it is really them through another channel (a call, or their program lead), then runs:

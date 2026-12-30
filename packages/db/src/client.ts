@@ -13,8 +13,21 @@ export interface DbHandle {
   close(): Promise<void>;
 }
 
+/**
+ * TLS to a managed database whose certificate authority is the provider's own
+ * (DigitalOcean, for one): put the CA certificate (PEM) in DATABASE_CA_CERT and the
+ * server is fully verified, hostname included. The URL's own ssl* parameters are
+ * dropped then, because pg lets them override this.
+ */
+export function connectionConfig(url: string, ca = process.env.DATABASE_CA_CERT): pg.PoolConfig {
+  if (!ca) return { connectionString: url };
+  const u = new URL(url);
+  for (const k of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'ssl']) u.searchParams.delete(k);
+  return { connectionString: u.toString(), ssl: { ca: ca.replace(/\\n/g, '\n'), rejectUnauthorized: true } };
+}
+
 export function createDb(url: string, options: { max?: number } = {}): DbHandle {
-  const pool = new pg.Pool({ connectionString: url, max: options.max ?? 10 });
+  const pool = new pg.Pool({ ...connectionConfig(url), max: options.max ?? 10 });
   const db = drizzle(pool, { schema });
   return { db, pool, close: () => pool.end() };
 }

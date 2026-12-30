@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.js';
 import { describeError } from '../src/common/log-safe.js';
 import { FieldCipher } from '../src/common/field-cipher.js';
+import { connectionConfig } from '@foroz/db';
 
 const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', FIELD_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64') };
 
@@ -62,5 +63,15 @@ describe('field encryption', () => {
     expect(() => cipher.openText(org, flipped)).toThrow();
     expect(() => new FieldCipher(Buffer.alloc(32, 8).toString('base64')).openText(org, sealed)).toThrow();
     expect(() => new FieldCipher('dG9vIHNob3J0')).toThrow(/32 bytes/);
+  });
+});
+
+describe('database TLS', () => {
+  it('verifies a managed database against its own CA when one is given', () => {
+    const url = 'postgres://u:p@db-foroz.example.ondigitalocean.com:25060/foroz?sslmode=require';
+    expect(connectionConfig(url, '')).toEqual({ connectionString: url });
+    const cfg = connectionConfig(url, '-----BEGIN CERTIFICATE-----\\nABC\\n-----END CERTIFICATE-----');
+    expect(cfg.connectionString).toBe('postgres://u:p@db-foroz.example.ondigitalocean.com:25060/foroz');
+    expect(cfg.ssl).toEqual({ ca: '-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----', rejectUnauthorized: true });
   });
 });

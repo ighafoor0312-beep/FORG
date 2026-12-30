@@ -23,6 +23,10 @@ export interface ApiResult<T> {
  * must sit behind a proxy that sets this header (see docs/operations/deployment.md).
  */
 function clientAddress(h: Headers): string | null {
+  // Platforms whose edge puts the visitor's address in a header of their own
+  // (DigitalOcean App Platform: do-connecting-ip) name it here; the edge overwrites it.
+  const trusted = process.env.CLIENT_IP_HEADER;
+  if (trusted) return h.get(trusted)?.trim() || null;
   const last = h.get('x-forwarded-for')?.split(',').at(-1)?.trim();
   return last || h.get('x-real-ip');
 }

@@ -7,10 +7,11 @@ import type { TenantContext } from '../common/request.js';
 import { abilityFor, programRef } from '../access/index.js';
 import { findProgram } from '../programs/index.js';
 import { DecisionsService } from './decisions.service.js';
+import { FieldCipher } from '../common/field-cipher.js';
 
 @Injectable()
 export class StaffApplicationsService {
-  constructor(@Inject(DB) private readonly handle: DbHandle) {}
+  constructor(@Inject(DB) private readonly handle: DbHandle, private readonly cipher: FieldCipher) {}
 
   /**
    * Submitted and withdrawn applications for the program's managers. Drafts are the
@@ -47,6 +48,7 @@ export class StaffApplicationsService {
       return {
         items: rows.map(({ decisionOutcome, decisionReleased, ...r }) => ({
           ...r,
+          phone: this.cipher.openText(t.organizationId, r.phone),
           label: applicationLabel(r.id),
           submittedAt: r.submittedAt?.toISOString() ?? null,
           decision: decisionOutcome ? { outcome: decisionOutcome, released: decisionReleased } : null,

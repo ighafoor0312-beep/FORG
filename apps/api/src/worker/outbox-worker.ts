@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { DbHandle } from '@foroz/db';
 import { SENSITIVE_TYPES, type OutboxEventMap, type OutboxEventType } from '../outbox/index.js';
+import { describeError } from '../common/log-safe.js';
 
 export type Handlers = { [T in OutboxEventType]: (payload: OutboxEventMap[T]) => Promise<void> };
 
@@ -71,7 +72,7 @@ export class OutboxWorker {
       await handler(event.payload);
       await this.finish(event, 'processed_at', null);
     } catch (err) {
-      const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      const message = describeError(err);
       const permanent = err instanceof GiveUp || (err instanceof Error && err.name === 'PermanentMailError');
       if (permanent || event.attempts >= this.opts.maxAttempts) {
         this.logger.error(`Gave up on ${event.type} ${event.id} after ${event.attempts} attempt(s): ${message}`);

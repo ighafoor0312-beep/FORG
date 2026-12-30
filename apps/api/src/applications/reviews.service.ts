@@ -17,6 +17,7 @@ import { enqueue } from '../outbox/index.js';
 import { findProgram } from '../programs/index.js';
 import { DecisionsService } from './decisions.service.js';
 import { ConsentsService } from '../consents/index.js';
+import { FieldCipher } from '../common/field-cipher.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notFound = () => new NotFoundException({ detail: 'Not found.' });
@@ -30,7 +31,11 @@ type Settings = { criteria: ReviewCriterion[]; blind: boolean };
  */
 @Injectable()
 export class ReviewsService {
-  constructor(@Inject(DB) private readonly handle: DbHandle, private readonly audit: AuditService) {}
+  constructor(
+    @Inject(DB) private readonly handle: DbHandle,
+    private readonly audit: AuditService,
+    private readonly cipher: FieldCipher,
+  ) {}
 
   private tx<T>(t: TenantContext, fn: (tx: Tx) => Promise<T>) {
     return withTenant(this.handle.db, { organizationId: t.organizationId, userId: t.userId }, fn);
@@ -145,9 +150,9 @@ export class ReviewsService {
         program: { id: program.id, name: program.name, timezone: program.timezone },
         status: app.status,
         submittedAt: app.submittedAt?.toISOString() ?? null,
-        applicant: showIdentity ? { fullName: app.fullName, email: applicant?.email ?? '', phone: app.phone } : null,
+        applicant: showIdentity ? { fullName: app.fullName, email: applicant?.email ?? '', phone: this.cipher.openText(app.organizationId, app.phone) } : null,
         questions: (form?.questions as FormQuestion[] | undefined) ?? [],
-        answers: app.answers as Answers,
+        answers: this.cipher.openJson<Answers>(app.organizationId, app.answers),
         criteria: settings.criteria,
         me: { canManage, assigned, review: mine },
         // A reviewer forms their own view before seeing anyone else's.

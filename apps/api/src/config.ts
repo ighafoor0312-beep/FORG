@@ -17,6 +17,15 @@ const Env = z.object({
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
   /** Certificate checks per IP per minute. */
   VERIFY_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  /** 32 random bytes, base64: encrypts phone numbers and application answers. Keep it outside the database and its backups. */
+  FIELD_ENCRYPTION_KEY: z.string().min(1, 'Set FIELD_ENCRYPTION_KEY (openssl rand -base64 32)'),
+}).superRefine((env, ctx) => {
+  // Settings that are fine on a laptop but unsafe on the internet.
+  if (env.NODE_ENV !== 'production') return;
+  if (!env.COOKIE_SECURE) ctx.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'Session cookies must be Secure in production' });
+  for (const origin of env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())) {
+    if (!origin.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['ALLOWED_ORIGINS'], message: `Use https origins in production (got ${origin})` });
+  }
 });
 
 export type AppConfig = z.infer<typeof Env>;

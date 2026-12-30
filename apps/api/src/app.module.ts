@@ -14,6 +14,7 @@ import { EnrollmentModule } from './enrollment/index.js';
 import { PortalModule } from './portal/index.js';
 import { CompletionModule } from './completion/index.js';
 import { ReportsModule } from './reports/index.js';
+import { HealthController } from './common/health.controller.js';
 
 @Module({})
 export class AppModule {
@@ -50,7 +51,7 @@ export class AppModule {
         ConsentsModule,
         EnrollmentModule, PortalModule, CompletionModule, ReportsModule,
       ],
-      controllers: [MeController],
+      controllers: [MeController, HealthController],
       providers: [
         ...shared,
         { provide: APP_GUARD, useClass: ThrottlerGuard },

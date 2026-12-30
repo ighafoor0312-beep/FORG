@@ -227,6 +227,6 @@ describe('certificate check rate limit', () => {
     for (let i = 0; i < 3; i++) await pub().get('/api/v1/public/certificates/ABCD-EFGH-JKMN').expect(404);
     await pub().get('/api/v1/public/certificates/ABCD-EFGH-JKMN').expect(429);
     // Other routes are not affected.
-    await pub().get('/api/v1/health').expect((r) => expect(r.status).not.toBe(429));
+    for (let i = 0; i < 5; i++) expect((await pub().get('/api/v1/health').expect(200)).body).toEqual({ status: 'ok' });
   });
 });

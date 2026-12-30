@@ -14,7 +14,7 @@ export default async function VerifyPage({ params }: PageProps<'/[locale]/verify
   // Show the code the standard way (7KQM-4WXR-PN2D), however it was typed.
   const raw = decodeURIComponent(code).toUpperCase().replace(/[^0-9A-Z]/g, '');
   const shown = raw.length === 12 ? `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}` : decodeURIComponent(code).toUpperCase().slice(0, 40);
-  const res = await api<CertificateCheckView>(`/public/certificates/${encodeURIComponent(shown)}`);
+  const res = await api<CertificateCheckView>(`/public/certificates/${encodeURIComponent(shown)}`, { busyOk: true });
   const again = <a href={`/${locale}/verify`} className="text-blue-700 underline">{t('another')}</a>;
 
   if (res.status === 429) {

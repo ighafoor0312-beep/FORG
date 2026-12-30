@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { dirFor, isLocale, routing } from '@/i18n/routing';
 import { SESSION_COOKIE } from '@/lib/session-cookie';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -20,6 +21,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   setRequestLocale(locale);
   const t = await getTranslations('App');
   const signedIn = Boolean((await cookies()).get(SESSION_COOKIE)?.value);
+  // Client components get only the text they need: the error page's.
+  const { Errors } = await getMessages();
 
   return (
     <html lang={locale} dir={dirFor(locale)}>
@@ -47,7 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           </div>
         </header>
         <main id="main" className="mx-auto max-w-3xl px-4 py-8">
-          {children}
+          <NextIntlClientProvider messages={{ Errors }}>{children}</NextIntlClientProvider>
         </main>
       </body>
     </html>

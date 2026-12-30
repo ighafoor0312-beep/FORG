@@ -24,6 +24,7 @@ import { EnrollmentService } from '../enrollment/index.js';
 import { CompletionService } from '../completion/index.js';
 import { FormsService } from './forms.service.js';
 import { DecisionsService } from './decisions.service.js';
+import { FieldCipher } from '../common/field-cipher.js';
 
 const notFound = () => new NotFoundException({ detail: 'Not found.' });
 const closed = () => new ConflictException({ code: 'closed', detail: 'This program is not accepting applications.' });
@@ -54,7 +55,11 @@ interface Scope {
  */
 @Injectable()
 export class ApplyService {
-  constructor(@Inject(DB) private readonly handle: DbHandle, private readonly audit: AuditService) {}
+  constructor(
+    @Inject(DB) private readonly handle: DbHandle,
+    private readonly audit: AuditService,
+    private readonly cipher: FieldCipher,
+  ) {}
 
   private async inScope<T>(slug: string, auth: AuthContext, programId: string, fn: (s: Scope) => Promise<T>): Promise<T> {
     const org = await findActiveOrg(this.handle.db, slug);
@@ -106,8 +111,8 @@ export class ApplyService {
       application: row && {
         status: row.status,
         fullName: row.fullName,
-        phone: row.phone,
-        answers: row.answers as Answers,
+        phone: this.cipher.openText(row.organizationId, row.phone),
+        answers: this.cipher.openJson<Answers>(row.organizationId, row.answers),
         submittedAt: row.submittedAt?.toISOString() ?? null,
         updatedAt: row.updatedAt.toISOString(),
       },
@@ -251,7 +256,7 @@ export class ApplyService {
       let formChanged = false;
       // A draft follows its form to the newest version; answers to removed questions go.
       if (row?.status === 'draft' && row.formId !== (s.form?.id ?? null)) {
-        const { answers } = checkAnswers(s.questions, row.answers as Answers, false);
+        const { answers } = checkAnswers(s.questions, this.cipher.openJson<Answers>(s.org.id, row.answers), false);
         const [updated] = await s.tx
           .update(applications)
           .set({ formId: s.form?.id ?? null, answers, updatedAt: new Date() })
@@ -324,8 +329,8 @@ export class ApplyService {
     const values = {
       formId: s.form?.id ?? null,
       fullName: input.fullName,
-      phone: input.phone,
-      answers,
+      phone: this.cipher.sealText(s.org.id, input.phone),
+      answers: this.cipher.sealJson(s.org.id, answers),
       locale: input.locale,
       status,
       submittedAt: status === 'submitted' ? new Date() : null,

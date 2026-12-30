@@ -2,7 +2,7 @@
 
 Multi-tenant platform for running organizations and their educational programs. The pilot builds the **Program Workspace** first. The design is in the System Architecture Document (Claude Doc), and the decisions are in [docs/adr](docs/adr/README.md).
 
-## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment), Phase 3 (Delivery) and Phase 4 (Completion) done
+## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment), Phase 3 (Delivery) and Phase 4 (Completion) done; Phase 5 (Pilot) in progress
 
 Done:
 - Monorepo (pnpm + Turborepo): `apps/api` (NestJS), `packages/db` (Drizzle schema and migrations), `packages/contracts` (Zod).
@@ -54,6 +54,15 @@ Phase 4 (completion):
 - Program report: how many people started an application, submitted, were selected, offered a place, accepted, enrolled, completed and hold a valid certificate, with the counts behind each step and by group. Managers can download the participants as CSV (UTF-8, opens in spreadsheets with Dari and Pashto intact; cells that look like formulas are defused). Each download is audited.
 
 Phase 4 is done.
+
+Phase 5 (pilot readiness) so far, details in `docs/operations/`:
+
+- Security review (`security-review.md`): phone numbers and application answers are now encrypted with a key kept outside the database (`FIELD_ENCRYPTION_KEY`; `pnpm --filter @foroz/api encrypt-fields` encrypts older rows); strict Content-Security-Policy and HSTS on the web app; visitors can no longer fake their address to get past rate limits; no personal data in error logs; production refuses insecure settings; `GET /api/v1/health`.
+- Load test (`load-test.md`, `pnpm load-test`): 300 people active at once with no errors and p95 under 270 ms on one laptop. A "busy, try again" page replaces the "not found" that a busy API used to cause.
+- Restore drill (`backups-and-restore.md`, `pnpm restore-drill`): a full point-in-time recovery on throwaway clusters, with checks that data, tenant isolation, roles and encrypted fields come back.
+- Deployment requirements (`deployment.md`): processes, reverse proxy, settings and secrets, first deploy.
+
+Still open for go-live: two-factor sign-in for admins, an outside security test, and the hosting and pilot-program decisions that only FOROZ can make.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

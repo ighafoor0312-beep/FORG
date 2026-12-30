@@ -938,5 +938,10 @@
     "byCohort": "By group",
     "cohort": "Group",
     "noCohort": "No group yet"
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "body": "The site may be busy right now. Please wait a minute and try again.",
+    "retry": "Try again"
   }
 }

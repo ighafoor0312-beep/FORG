@@ -74,6 +74,15 @@ describe('applying to a program', () => {
     expect(ok.body.application).toMatchObject({ status: 'submitted', answers: { level: 'beginner', age: '19' } });
     expect(ok.body.application.submittedAt).toBeTruthy();
 
+    // Phone and answers are encrypted in the database; the name is not (staff search and sort by it).
+    const stored = (await ctx.admin.pool.query(
+      'select a.phone, a.answers::text as answers, a.full_name from applications a join users u on u.id = a.applicant_user_id where u.email = $1',
+      [email])).rows[0];
+    expect(stored.phone).toMatch(/^enc:v1:/);
+    expect(stored.answers).toMatch(/^\{"\$enc": "enc:v1:/);
+    expect(stored.answers).not.toContain('beginner');
+    expect(stored.full_name).toBe('Sara Ahmadi');
+
     const { rows } = await ctx.admin.pool.query(
       "select payload from outbox_events where type = 'email.application_received' and payload->>'to' = $1", [email]);
     expect(rows).toHaveLength(1);

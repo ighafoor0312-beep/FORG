@@ -17,10 +17,10 @@ const normalizeDigits = (value: string) => toLatinDigits(value.replace(/\s/g, ''
 
 /**
  * Where to go after signing in: a path inside this site, without the locale, such as
- * /p/foroz/<id>/apply. Anything else is ignored so the link cannot send people elsewhere.
+ * /p/foroz/<id>/apply or /me/certificates/<code>. Anything else is ignored so the link cannot send people elsewhere.
  */
 export const safeNext = async (value: unknown): Promise<string | null> =>
-  typeof value === 'string' && /^\/(p|o)\/[A-Za-z0-9_\-/]{1,200}$/.test(value) && !value.includes('//') ? value : null;
+  typeof value === 'string' && /^\/(me|(p|o|me)\/[A-Za-z0-9_\-/]{1,200})$/.test(value) && !value.includes('//') ? value : null;
 
 const nextQuery = (next: string | null) => (next ? `?next=${encodeURIComponent(next)}` : '');
 
@@ -35,7 +35,7 @@ export async function requestCode(_prev: SignInState, formData: FormData): Promi
   const email = Email.safeParse(formData.get('email'));
   if (!email.success) return { error: 'invalid_email' };
 
-  const res = await api('/auth/code', { method: 'POST', body: { email: email.data, locale } });
+  const res = await api('/auth/code', { method: 'POST', body: { email: email.data, locale }, busyOk: true });
   if (res.status === 429) return { error: 'rate_limited' };
   if (res.status !== 202) return { error: 'unavailable' };
 
@@ -55,7 +55,7 @@ export async function verifyCode(_prev: SignInState, formData: FormData): Promis
   });
   if (!parsed.success) return { error: 'invalid_code' };
 
-  const res = await api('/auth/verify', { method: 'POST', body: parsed.data });
+  const res = await api('/auth/verify', { method: 'POST', body: parsed.data, busyOk: true });
   if (res.status === 429) return { error: 'rate_limited' };
   if (res.status === 400) return { error: 'invalid_code' };
   const token = res.setCookies.map((c) => c.match(new RegExp(`^${SESSION_COOKIE}=([^;]+)`))?.[1]).find(Boolean);

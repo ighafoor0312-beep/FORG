@@ -34,6 +34,9 @@ export interface TestContext {
   close(): Promise<void>;
 }
 
+/** A fixed key for tests only. */
+export const TEST_FIELD_KEY = Buffer.alloc(32, 7).toString('base64');
+
 export async function startTestApp(overrides: Record<string, string> = {}): Promise<TestContext> {
   const mailer = new MemoryMailer();
   const config = loadConfig({
@@ -41,6 +44,7 @@ export async function startTestApp(overrides: Record<string, string> = {}): Prom
     COOKIE_SECURE: 'false',
     NODE_ENV: 'test',
     AUTH_RATE_LIMIT: '1000',
+    FIELD_ENCRYPTION_KEY: TEST_FIELD_KEY,
     SESSION_REMINDER_POLL_SECONDS: '0',
     ...overrides,
   });

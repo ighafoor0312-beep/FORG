@@ -11,7 +11,8 @@
     "test": "vitest run",
     "provision-tenant": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/cli/provision-tenant.js",
     "worker": "node dist/worker/main.js",
-    "dev:worker": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/worker/main.js"
+    "dev:worker": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/worker/main.js",
+    "encrypt-fields": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/cli/encrypt-fields.js"
   },
   "dependencies": {
     "@casl/ability": "^7.1.4",

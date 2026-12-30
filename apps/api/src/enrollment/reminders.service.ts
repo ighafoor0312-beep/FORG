@@ -4,6 +4,7 @@ import { classSessions, withTenant, type DbHandle } from '@foroz/db';
 import { DB } from '../common/db.module.js';
 import { CONFIG, type AppConfig } from '../config.js';
 import { queueReminders, REMINDER_LEAD_MS } from './notices.js';
+import { describeError } from '../common/log-safe.js';
 
 /**
  * Emails participants a day before each session. Runs every minute in each API
@@ -35,7 +36,7 @@ export class RemindersService implements OnApplicationBootstrap, OnApplicationSh
       const sent = await this.runOnce();
       if (sent) this.logger.log(`Queued reminders for ${sent} session(s)`);
     } catch (err) {
-      this.logger.error(`Reminder run failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.error(`Reminder run failed: ${describeError(err)}`);
     } finally {
       this.running = false;
     }

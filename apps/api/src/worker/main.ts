@@ -4,6 +4,7 @@ import { createDb } from '@foroz/db';
 import { createMailer, loadWorkerConfig } from './config.js';
 import { createHandlers } from './handlers.js';
 import { OutboxWorker } from './outbox-worker.js';
+import { describeError } from '../common/log-safe.js';
 
 const logger = new Logger('Worker');
 const config = loadWorkerConfig();
@@ -28,7 +29,7 @@ while (!stopping) {
     // Keep going straight away while there is a backlog.
     if (handled > 0) continue;
   } catch (err) {
-    logger.error(`Batch failed: ${err instanceof Error ? err.message : String(err)}`);
+    logger.error(`Batch failed: ${describeError(err)}`);
   }
   await new Promise((r) => setTimeout(r, config.WORKER_POLL_MS));
 }

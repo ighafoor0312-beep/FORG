@@ -72,6 +72,9 @@ const programFields = {
   /** Completion rules. */
   minAttendancePercent: z.number().int().min(0).max(100).nullable(),
   requireCourses: z.boolean(),
+  /** Who signs its certificates (optional). */
+  certificateSignerName: z.string().trim().max(120),
+  certificateSignerTitle: z.string().trim().max(120),
 };
 
 const orderChecks = <T extends Partial<Record<keyof typeof programFields, unknown>>>(s: z.ZodType<T>) =>
@@ -97,6 +100,8 @@ export const CreateProgramInput = orderChecks(z.object({
   endsOn: programFields.endsOn.default(null),
   minAttendancePercent: programFields.minAttendancePercent.default(null),
   requireCourses: programFields.requireCourses.default(true),
+  certificateSignerName: programFields.certificateSignerName.default(''),
+  certificateSignerTitle: programFields.certificateSignerTitle.default(''),
 }));
 export type CreateProgramInput = z.infer<typeof CreateProgramInput>;
 
@@ -126,6 +131,8 @@ export interface ProgramView {
   endsOn: string | null;
   minAttendancePercent: number | null;
   requireCourses: boolean;
+  certificateSignerName: string;
+  certificateSignerTitle: string;
   /** Published and inside the application window right now. */
   applicationsOpen: boolean;
   createdAt: string;
@@ -880,7 +887,7 @@ export interface CompletionRow {
 }
 
 export interface CompletionView {
-  program: { id: string; name: string; timezone: string; minAttendancePercent: number | null; requireCourses: boolean };
+  program: { id: string; name: string; timezone: string; minAttendancePercent: number | null; requireCourses: boolean; certificateSignerName: string; certificateSignerTitle: string };
   rows: CompletionRow[];
   /** May approve completion and issue or revoke certificates. */
   canDecide: boolean;
@@ -896,6 +903,8 @@ export interface MyCertificateView {
   issuedAt: string;
   revoked: boolean;
   showName: boolean;
+  signerName: string;
+  signerTitle: string;
 }
 
 /** What the public verification page shows for a code. */

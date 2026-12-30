@@ -18,6 +18,9 @@ export const certificates = pgTable('certificates', {
   code: text('code').notNull().unique(),
   /** The name as it was when issued; erased if the participant later asks for their data to be deleted. */
   holderName: text('holder_name').notNull(),
+  /** The program's signer when this certificate was issued; later changes don't alter it. */
+  signerName: text('signer_name').notNull().default(''),
+  signerTitle: text('signer_title').notNull().default(''),
   completedOn: date('completed_on').notNull(),
   /** The holder lets the public verification page show their name. Off by default. */
   showName: boolean('show_name').notNull().default(false),

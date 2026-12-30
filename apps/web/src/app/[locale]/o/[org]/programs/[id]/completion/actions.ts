@@ -32,6 +32,7 @@ export async function saveRules(formData: FormData) {
   const percent = toLatinDigits(text(formData, 'minAttendancePercent'));
   const body = UpdateProgramInput.safeParse({
     minAttendancePercent: percent === '' ? null : Number(percent), requireCourses: formData.get('requireCourses') === 'on',
+    certificateSignerName: text(formData, 'certificateSignerName'), certificateSignerTitle: text(formData, 'certificateSignerTitle'),
   });
   if (!body.success) redirect(`${page}?error=invalid&at=rules#rules`);
   const res = await api(`/o/${org}/programs/${programId}`, { method: 'PATCH', body: body.data });

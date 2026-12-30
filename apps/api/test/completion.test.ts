@@ -75,7 +75,9 @@ describe('completion and certificates', () => {
   let aliCert = '';
 
   beforeAll(async () => {
-    await owner.patch(`${org()}/programs/${programId}`).send({ minAttendancePercent: 75, requireCourses: true }).expect(200);
+    await owner.patch(`${org()}/programs/${programId}`).send({
+      minAttendancePercent: 75, requireCourses: true, certificateSignerName: 'Mariam Karimi', certificateSignerTitle: 'Program lead',
+    }).expect(200);
     const course = (await owner.post(`${org()}/programs/${programId}/courses`).send({ title: { en: 'Basics' } }).expect(201)).body.id;
     await owner.post(`${org()}/programs/${programId}/courses`).send({ title: { en: 'Extra' }, required: false }).expect(201);
     // Four sessions held in cohort A: Ali attends three (75%), Zarina one (25%) and is excused once.
@@ -129,8 +131,13 @@ describe('completion and certificates', () => {
     // Their portal shows it.
     const portal = (await learner.Ali!.get('/api/v1/me/programs').expect(200)).body;
     expect(portal.items[0]).toMatchObject({
-      participation: { status: 'completed' }, certificate: { code: aliCode, holderName: 'Ali', revoked: false, showName: false },
+      participation: { status: 'completed' },
+      certificate: { code: aliCode, holderName: 'Ali', revoked: false, showName: false, signerName: 'Mariam Karimi', signerTitle: 'Program lead' },
     });
+    // A later change of signer doesn't alter certificates already issued.
+    await owner.patch(`${org()}/programs/${programId}`).send({ certificateSignerName: 'Someone Else' }).expect(200);
+    expect((await learner.Ali!.get('/api/v1/me/programs').expect(200)).body.items[0].certificate.signerName).toBe('Mariam Karimi');
+    await owner.patch(`${org()}/programs/${programId}`).send({ certificateSignerName: 'Mariam Karimi' }).expect(200);
   });
 
   it('needs a reason to complete someone outside the rules', async () => {
@@ -173,6 +180,14 @@ describe('completion and certificates', () => {
     expect(check.revoked).toBe(true);
     expect(JSON.stringify(check)).not.toContain('misspelled');
     expect((await audits('certificate.revoked'))[0]).toMatchObject({ target_id: aliCert, after: { reason: 'Name misspelled' } });
+
+    // The holder is told it no longer counts, but not the internal reason.
+    while ((await ctx.worker.runOnce()) > 0);
+    const notice = ctx.mailer.sent.find((m) => m.tag === 'certificate-revoked')!;
+    expect(notice.to).toBe(emails.Ali);
+    expect(notice.subject).toBe('Your English certificate was withdrawn');
+    expect(notice.text).toContain(aliCode);
+    expect(notice.text).not.toContain('misspelled');
 
     const fresh = (await owner.post(`${org()}/enrollments/${people.Ali}/certificate`).expect(201)).body;
     expect(fresh.code).not.toBe(aliCode);

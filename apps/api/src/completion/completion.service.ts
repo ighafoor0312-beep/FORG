@@ -60,6 +60,7 @@ export class CompletionService {
     return {
       code: row.c.code, holderName: row.c.holderName, programName: program?.name ?? '', organizationName: row.org,
       completedOn: row.c.completedOn, issuedAt: row.c.issuedAt.toISOString(), revoked: row.c.revokedAt !== null, showName: row.c.showName,
+      signerName: row.c.signerName, signerTitle: row.c.signerTitle,
     };
   }
 
@@ -100,7 +101,8 @@ export class CompletionService {
         };
       });
       return {
-        program: { id: program.id, name: program.name, timezone: program.timezone, minAttendancePercent: program.minAttendancePercent, requireCourses: program.requireCourses },
+        program: { id: program.id, name: program.name, timezone: program.timezone, minAttendancePercent: program.minAttendancePercent, requireCourses: program.requireCourses,
+          certificateSignerName: program.certificateSignerName, certificateSignerTitle: program.certificateSignerTitle },
         rows, canDecide,
       };
     });
@@ -128,21 +130,29 @@ export class CompletionService {
       [cert] = await tx.insert(certificates).values({
         organizationId: t.organizationId, programId: row.programId, enrollmentId: row.id, code: certificateCode(),
         holderName: row.fullName, completedOn: today(program.timezone), issuedBy: t.userId,
+        signerName: program.certificateSignerName, signerTitle: program.certificateSignerTitle,
       }).onConflictDoNothing({ target: certificates.code }).returning();
     }
     if (!cert) throw new Error('could not allocate a certificate code');
     await this.audit.record(tx, t, {
       action: 'certificate.issued', targetType: 'certificate', targetId: cert.id, after: { enrollmentId: row.id, programId: row.programId },
     });
-    const [person] = await tx.select({ email: users.email, status: users.status }).from(users).where(eq(users.id, row.userId));
-    const [org] = await tx.select({ name: organizations.name, slug: organizations.slug }).from(organizations).where(eq(organizations.id, t.organizationId));
-    if (person?.status === 'active') {
-      await enqueue(tx, 'email.certificate_issued', {
-        to: person.email, locale: (LOCALES.includes(row.locale) ? row.locale : 'en') as Locale, name: row.fullName,
-        programName: program.name, organizationName: org!.name, code: cert.code,
-      }, t.organizationId);
-    }
+    await this.notify(tx, t, row, program, 'email.certificate_issued', cert.code);
     return cert;
+  }
+
+  /** Emails the holder about their certificate, in the language they accepted their place in. */
+  private async notify(
+    tx: Tx, t: TenantContext, row: typeof enrollments.$inferSelect, program: ProgramSummary,
+    type: 'email.certificate_issued' | 'email.certificate_revoked', code: string,
+  ) {
+    const [person] = await tx.select({ email: users.email, status: users.status }).from(users).where(eq(users.id, row.userId));
+    if (person?.status !== 'active' || !row.fullName) return; // erased or deactivated: nobody to tell
+    const [org] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, t.organizationId));
+    await enqueue(tx, type, {
+      to: person.email, locale: (LOCALES.includes(row.locale) ? row.locale : 'en') as Locale, name: row.fullName,
+      programName: program.name, organizationName: org!.name, code,
+    }, t.organizationId);
   }
 
   /** A program manager ends an active enrollment. Completing someone outside the rules needs a reason. */
@@ -183,7 +193,7 @@ export class CompletionService {
       const [cert] = await tx.select().from(certificates)
         .where(and(eq(certificates.organizationId, t.organizationId), eq(certificates.id, certificateId))).for('update');
       if (!cert) throw notFound();
-      await this.decidable(tx, t, cert.enrollmentId);
+      const { row, program } = await this.decidable(tx, t, cert.enrollmentId);
       if (cert.revokedAt) throw new ConflictException({ code: 'already_revoked', detail: 'This certificate was already revoked.' });
       const [updated] = await tx.update(certificates)
         .set({ revokedAt: new Date(), revokedBy: t.userId, revokeReason: input.reason }).where(eq(certificates.id, cert.id)).returning();
@@ -191,6 +201,8 @@ export class CompletionService {
         action: 'certificate.revoked', targetType: 'certificate', targetId: cert.id,
         after: { enrollmentId: cert.enrollmentId, reason: input.reason },
       });
+      // The holder is told it no longer counts, but not the internal reason.
+      await this.notify(tx, t, row, program, 'email.certificate_revoked', cert.code);
       return summary(updated!);
     });
   }

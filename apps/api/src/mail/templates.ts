@@ -246,3 +246,24 @@ const certificateIssued: Record<Locale, (c: CertificateMail) => { subject: strin
 export function renderCertificateIssued(locale: Locale, c: CertificateMail) {
   return certificateIssued[locale](c);
 }
+
+interface CertificateRevokedMail { name: string; programName: string; organizationName: string; code: string; link: string }
+
+const certificateRevoked: Record<Locale, (c: CertificateRevokedMail) => { subject: string; text: string }> = {
+  en: (c) => ({
+    subject: `Your ${c.programName} certificate was withdrawn`,
+    text: `Hello ${c.name},\n\n${c.organizationName} has withdrawn your certificate for ${c.programName} (code ${c.code}). It is no longer valid, and anyone who checks the code will see that.\n\nIf a corrected certificate is issued, you will get a separate email. If you think this is a mistake, please contact the program.\n\nYour programs: ${c.link}`,
+  }),
+  'fa-AF': (c) => ({
+    subject: `تصدیق‌نامهٔ ${c.programName} شما پس گرفته شد`,
+    text: `سلام ${c.name}،\n\n${c.organizationName} تصدیق‌نامهٔ ${c.programName} شما (کد ${c.code}) را پس گرفته است. این تصدیق‌نامه دیگر معتبر نیست و هر کسی که کد را بررسی کند این را می‌بیند.\n\nاگر تصدیق‌نامهٔ اصلاح‌شده‌ای صادر شود، ایمیل جداگانه‌ای دریافت می‌کنید. اگر فکر می‌کنید اشتباهی شده، لطفاً با برنامه تماس بگیرید.\n\nبرنامه‌های شما: ${c.link}`,
+  }),
+  ps: (c) => ({
+    subject: `ستاسو د ${c.programName} سند بېرته واخیستل شو`,
+    text: `سلام ${c.name}،\n\n${c.organizationName} ستاسو د ${c.programName} سند (کوډ ${c.code}) بېرته اخیستی دی. دا سند نور د اعتبار وړ نه دی، او هر څوک چې کوډ وګوري دا به وویني.\n\nکه سم شوی سند صادر شي، جلا برېښنالیک به درته راشي. که فکر کوئ چې تېروتنه شوې، مهرباني وکړئ له پروګرام سره اړیکه ونیسئ.\n\nستاسو پروګرامونه: ${c.link}`,
+  }),
+};
+
+export function renderCertificateRevoked(locale: Locale, c: CertificateRevokedMail) {
+  return certificateRevoked[locale](c);
+}

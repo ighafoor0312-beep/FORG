@@ -46,6 +46,8 @@ function toColumns(input: Omit<UpdateProgramInput, 'status'>) {
   if (input.endsOn !== undefined) out.endsOn = input.endsOn;
   if (input.minAttendancePercent !== undefined) out.minAttendancePercent = input.minAttendancePercent;
   if (input.requireCourses !== undefined) out.requireCourses = input.requireCourses;
+  if (input.certificateSignerName !== undefined) out.certificateSignerName = input.certificateSignerName;
+  if (input.certificateSignerTitle !== undefined) out.certificateSignerTitle = input.certificateSignerTitle;
   return out;
 }
 
@@ -70,6 +72,8 @@ export class ProgramsService {
       status: row.status,
       minAttendancePercent: row.minAttendancePercent,
       requireCourses: row.requireCourses,
+      certificateSignerName: row.certificateSignerName,
+      certificateSignerTitle: row.certificateSignerTitle,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       canEdit: abilityFor(t).can('update', programRef(row.id)),

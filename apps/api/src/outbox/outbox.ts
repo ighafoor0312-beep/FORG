@@ -23,6 +23,7 @@ export interface OutboxEventMap {
     organizationName: string; startsAt: string; previousStartsAt: string | null; durationMinutes: number; timezone: string; location: string;
   };
   'email.certificate_issued': { to: string; locale: Locale; name: string; programName: string; organizationName: string; code: string };
+  'email.certificate_revoked': { to: string; locale: Locale; name: string; programName: string; organizationName: string; code: string };
   'email.review_assigned': { to: string; locale: Locale; programName: string; label: string; orgSlug: string; applicationId: string };
 }
 export type OutboxEventType = keyof OutboxEventMap;

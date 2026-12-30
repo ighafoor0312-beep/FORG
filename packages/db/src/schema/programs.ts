@@ -26,6 +26,9 @@ export const programs = pgTable('programs', {
   minAttendancePercent: integer('min_attendance_percent'),
   /** Completion rule: every required course completed and verified. */
   requireCourses: boolean('require_courses').notNull().default(true),
+  /** Printed on certificates under a signature line, e.g. the program lead. Empty: no signature line. */
+  certificateSignerName: text('certificate_signer_name').notNull().default(''),
+  certificateSignerTitle: text('certificate_signer_title').notNull().default(''),
   createdBy: uuid('created_by'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

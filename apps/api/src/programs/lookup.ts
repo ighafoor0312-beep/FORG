@@ -13,6 +13,8 @@ export interface ProgramSummary {
   applicationsCloseAt: Date | null;
   minAttendancePercent: number | null;
   requireCourses: boolean;
+  certificateSignerName: string;
+  certificateSignerTitle: string;
 }
 
 /** Published, and now is inside the application window. */
@@ -29,6 +31,7 @@ export async function findProgram(tx: Tx, organizationId: string, id: string): P
       id: programs.id, name: programs.name, status: programs.status, timezone: programs.timezone, capacity: programs.capacity,
       applicationsOpenAt: programs.applicationsOpenAt, applicationsCloseAt: programs.applicationsCloseAt,
       minAttendancePercent: programs.minAttendancePercent, requireCourses: programs.requireCourses,
+      certificateSignerName: programs.certificateSignerName, certificateSignerTitle: programs.certificateSignerTitle,
     })
     .from(programs)
     .where(and(eq(programs.organizationId, organizationId), eq(programs.id, id)));

@@ -67,6 +67,20 @@ export default async function CompletionPage({ params, searchParams }: PageProps
           <input type="checkbox" name="requireCourses" defaultChecked={program.requireCourses} disabled={!canDecide} className="h-4 w-4" />
           {t('requireCourses')}
         </label>
+        <fieldset className="space-y-2 border-t border-slate-100 pt-3">
+          <legend className="text-sm font-medium">{t('signer')}</legend>
+          <p className="text-xs text-slate-600">{t('signerHint')}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">{t('signerName')}
+              <input name="certificateSignerName" maxLength={120} dir="auto" disabled={!canDecide}
+                defaultValue={program.certificateSignerName} className={inputClass} />
+            </label>
+            <label className="block text-sm">{t('signerTitle')}
+              <input name="certificateSignerTitle" maxLength={120} dir="auto" disabled={!canDecide}
+                defaultValue={program.certificateSignerTitle} className={inputClass} />
+            </label>
+          </div>
+        </fieldset>
         {canDecide && <button className="rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">{t('saveRules')}</button>}
       </form>
 

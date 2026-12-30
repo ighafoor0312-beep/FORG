@@ -42,6 +42,12 @@ export default async function CertificatePage({ params, searchParams }: PageProp
         <p className="mt-4 text-slate-700">{t('completed')}</p>
         <p className="mt-2 text-xl font-semibold"><bdi>{c.programName}</bdi></p>
         <p className="mt-6 text-slate-700">{t('on', { date: formatDate(c.completedOn, locale) })}</p>
+        {c.signerName && (
+          <div className="mx-auto mt-10 w-64 border-t border-slate-500 pt-2">
+            <p className="font-semibold"><bdi>{c.signerName}</bdi></p>
+            {c.signerTitle && <p className="text-sm text-slate-700"><bdi>{c.signerTitle}</bdi></p>}
+          </div>
+        )}
         <div className="mt-10 border-t border-slate-200 pt-4 text-sm text-slate-600">
           <p>{t('code')} <span dir="ltr" className="font-mono font-semibold text-slate-900">{c.code}</span></p>
           <p className="mt-1">{t('checkAt')} <span dir="ltr" className="break-all">{verifyUrl}</span></p>

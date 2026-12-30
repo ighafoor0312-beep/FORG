@@ -841,7 +841,11 @@
       "has_certificate": "This participant already has a valid certificate.",
       "forbidden": "Only the program’s managers can decide completion.",
       "unavailable": "Something went wrong. Please try again."
-    }
+    },
+    "signer": "Certificate signature",
+    "signerHint": "Printed under a signature line on certificates issued from now on, for example the program lead. Leave empty for no signature line.",
+    "signerName": "Name",
+    "signerTitle": "Title"
   },
   "Certificate": {
     "back": "Back to my programs",

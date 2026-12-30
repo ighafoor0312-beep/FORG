@@ -2,7 +2,7 @@
 export { ConsoleMailer, PermanentMailError, type MailMessage, type Mailer } from './mailer.js';
 export { PostmarkMailer } from './postmark.js';
 export {
-  renderApplicationReceived, renderCertificateIssued, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSessionChanged,
+  renderApplicationReceived, renderCertificateIssued, renderCertificateRevoked, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSessionChanged,
   renderSessionReminder, renderSignInCode, type SessionChange,
 } from './templates.js';
 export { formatCalendarDate, formatInstantLong } from './dates.js';

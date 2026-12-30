@@ -2,7 +2,7 @@
 
 Multi-tenant platform for running organizations and their educational programs. The pilot builds the **Program Workspace** first. The design is in the System Architecture Document (Claude Doc), and the decisions are in [docs/adr](docs/adr/README.md).
 
-## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment) and Phase 3 (Delivery) done
+## Status: Phase 1 (Foundation) nearly done; Phase 2 (Applications and enrollment), Phase 3 (Delivery) and Phase 4 (Completion) done
 
 Done:
 - Monorepo (pnpm + Turborepo): `apps/api` (NestJS), `packages/db` (Drizzle schema and migrations), `packages/contracts` (Zod).
@@ -44,6 +44,16 @@ Phase 3 (delivery) so far:
 - Session reminders: participants get an email a day before each session (time in the program's zone, join link or room, link to their programs), in the language they accepted their place in. When a session still ahead is cancelled, moved to a new time or put back on, they are told, and a moved session is reminded again at its new time. Each API process checks every `SESSION_REMINDER_POLL_SECONDS` (60; 0 turns it off); a session is locked and marked in the same transaction that queues its emails, so running several processes never sends a reminder twice. The emails go through the outbox like all others.
 
 Phase 3 is done.
+
+Phase 4 (completion):
+
+- Completion rules per program: a minimum attendance (present or late, out of sessions marked present, late or absent; excused absences don't count either way) and whether all required courses must be completed and verified. The completion page shows each participant against the rules. Cohort staff see their own participants; only the program's managers decide.
+- Deciding: "completed" or "did not complete" ends the enrollment. Completing someone who doesn't meet the rules needs a written reason. Every decision is audited with the numbers it was based on.
+- Certificates: completing issues a certificate with a 12-character code (no look-alike characters) and emails it to the participant in their language. The holder sees it in their programs and can print it or save it as a PDF; it is laid out in Dari and Pashto right to left. Managers can withdraw a certificate with a reason (audited) and issue a new one. The app's database role can't change or delete a certificate's code, holder or dates.
+- Public check at `/{locale}/verify`: anyone with a code sees whether it's valid or withdrawn, the program, the organization and the date. The holder's name is shown only if they turn that on (off by default). Codes are matched however they're typed. Checks are rate-limited per address (`VERIFY_RATE_LIMIT`, 20 a minute), and a narrow database function returns only those fields. When someone withdraws consent and their details are erased, the name on their certificates is erased too.
+- Program report: how many people started an application, submitted, were selected, offered a place, accepted, enrolled, completed and hold a valid certificate, with the counts behind each step and by group. Managers can download the participants as CSV (UTF-8, opens in spreadsheets with Dari and Pashto intact; cells that look like formulas are defused). Each download is audited.
+
+Phase 4 is done.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

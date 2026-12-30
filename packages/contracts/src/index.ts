@@ -60,6 +60,9 @@ const programFields = {
   applicationsCloseAt: Instant.nullable(),
   startsOn: CalendarDate.nullable(),
   endsOn: CalendarDate.nullable(),
+  /** Completion rules. */
+  minAttendancePercent: z.number().int().min(0).max(100).nullable(),
+  requireCourses: z.boolean(),
 };
 
 const orderChecks = <T extends Partial<Record<keyof typeof programFields, unknown>>>(s: z.ZodType<T>) =>
@@ -83,6 +86,8 @@ export const CreateProgramInput = orderChecks(z.object({
   applicationsCloseAt: programFields.applicationsCloseAt.default(null),
   startsOn: programFields.startsOn.default(null),
   endsOn: programFields.endsOn.default(null),
+  minAttendancePercent: programFields.minAttendancePercent.default(null),
+  requireCourses: programFields.requireCourses.default(true),
 }));
 export type CreateProgramInput = z.infer<typeof CreateProgramInput>;
 
@@ -110,6 +115,8 @@ export interface ProgramView {
   applicationsCloseAt: string | null;
   startsOn: string | null;
   endsOn: string | null;
+  minAttendancePercent: number | null;
+  requireCourses: boolean;
   /** Published and inside the application window right now. */
   applicationsOpen: boolean;
   createdAt: string;
@@ -822,6 +829,90 @@ export interface MyProgramItem {
   /** An offer waiting for an answer, with when it lapses. */
   offerExpiresAt: string | null;
   participation: MyParticipationView | null;
+  /** Their certificate, once the program is completed. */
+  certificate: MyCertificateView | null;
 }
 
 export interface MyProgramsView { items: MyProgramItem[] }
+
+// ---------- Completion and certificates (architecture document, Phase 4) ----------
+
+export const CompleteInput = z.object({
+  outcome: z.enum(['completed', 'did_not_complete']),
+  /** Why: needed when completing someone who does not meet the program's rules. */
+  note: z.string().trim().max(1000).default(''),
+}).strict();
+export type CompleteInput = z.infer<typeof CompleteInput>;
+
+export const RevokeCertificateInput = z.object({ reason: z.string().trim().min(3).max(1000) }).strict();
+export type RevokeCertificateInput = z.infer<typeof RevokeCertificateInput>;
+
+export const CertificatePrivacyInput = z.object({ showName: z.boolean() }).strict();
+export type CertificatePrivacyInput = z.infer<typeof CertificatePrivacyInput>;
+
+export interface CertificateSummary {
+  id: string;
+  code: string;
+  issuedAt: string;
+  revokedAt: string | null;
+  revokeReason: string;
+}
+
+export interface CompletionRow {
+  enrollmentId: string;
+  fullName: string;
+  cohortName: string | null;
+  status: EnrollmentStatus;
+  attendance: { attended: number; absent: number; excused: number; percent: number | null };
+  courses: { done: number; required: number };
+  /** Null where the program sets no such rule. */
+  meets: { attendance: boolean | null; courses: boolean | null; all: boolean };
+  certificate: CertificateSummary | null;
+}
+
+export interface CompletionView {
+  program: { id: string; name: string; timezone: string; minAttendancePercent: number | null; requireCourses: boolean };
+  rows: CompletionRow[];
+  /** May approve completion and issue or revoke certificates. */
+  canDecide: boolean;
+}
+
+/** The participant's own certificate. */
+export interface MyCertificateView {
+  code: string;
+  holderName: string;
+  programName: string;
+  organizationName: string;
+  completedOn: string;
+  issuedAt: string;
+  revoked: boolean;
+  showName: boolean;
+}
+
+/** What the public verification page shows for a code. */
+export interface CertificateCheckView {
+  organizationName: string;
+  programName: string;
+  completedOn: string;
+  issuedAt: string;
+  /** Only if the holder chose to show it. */
+  holderName: string | null;
+  revoked: boolean;
+}
+
+// ---------- Program report ----------
+
+/** How many people reached each step of a program, from first draft to certificate. */
+export interface ProgramReportView {
+  program: { id: string; name: string };
+  funnel: {
+    started: number; submitted: number; selected: number; offered: number; accepted: number;
+    enrolled: number; completed: number; certified: number;
+  };
+  applications: { draft: number; submitted: number; withdrawn: number };
+  decisions: { selected: number; waitlisted: number; rejected: number; undecided: number };
+  offers: { pending: number; accepted: number; declined: number; expired: number; withdrawn: number };
+  enrollments: { active: number; completed: number; did_not_complete: number; withdrawn: number };
+  certificates: { valid: number; revoked: number };
+  cohorts: { id: string | null; name: string | null; active: number; completed: number; did_not_complete: number }[];
+}

@@ -41,3 +41,17 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 
 export const cookieSecure = () => process.env.COOKIE_SECURE !== 'false';
 export const sessionMaxAge = () => Number(process.env.SESSION_IDLE_HOURS ?? 12) * 3600;
+
+/** Like api(), but hands back the API's response as is (for downloads such as CSV). */
+export async function apiRaw(path: string): Promise<Response> {
+  const session = (await cookies()).get(SESSION_COOKIE)?.value;
+  const h = await headers();
+  const forwardedFor = h.get('x-forwarded-for') ?? h.get('x-real-ip');
+  return fetch(`${API_URL}${path}`, {
+    headers: {
+      ...(session ? { cookie: `${SESSION_COOKIE}=${session}` } : {}),
+      ...(forwardedFor ? { 'x-forwarded-for': forwardedFor } : {}),
+    },
+    cache: 'no-store',
+  });
+}

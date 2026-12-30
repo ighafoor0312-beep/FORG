@@ -12,6 +12,8 @@ import { ApplicationsModule } from './applications/index.js';
 import { ConsentsModule } from './consents/index.js';
 import { EnrollmentModule } from './enrollment/index.js';
 import { PortalModule } from './portal/index.js';
+import { CompletionModule } from './completion/index.js';
+import { ReportsModule } from './reports/index.js';
 
 @Module({})
 export class AppModule {
@@ -26,6 +28,13 @@ export class AppModule {
         ThrottlerModule.forRoot([
           { name: 'default', ttl: 60_000, limit: 300 },
           {
+            // Guessing certificate codes: a person checks a few, never hundreds.
+            name: 'verify',
+            ttl: 60_000,
+            limit: config.VERIFY_RATE_LIMIT,
+            skipIf: (ctx) => !ctx.switchToHttp().getRequest<{ path: string }>().path.startsWith('/api/v1/public/certificates/'),
+          },
+          {
             name: 'auth',
             ttl: 60_000,
             limit: config.AUTH_RATE_LIMIT,
@@ -39,7 +48,7 @@ export class AppModule {
         ProgramsModule,
         ApplicationsModule,
         ConsentsModule,
-        EnrollmentModule, PortalModule,
+        EnrollmentModule, PortalModule, CompletionModule, ReportsModule,
       ],
       controllers: [MeController],
       providers: [

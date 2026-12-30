@@ -70,7 +70,13 @@ export default async function MyProgramsPage({ params }: PageProps<'/[locale]/me
             <a href={apply} className="font-medium text-blue-700 underline">{item.application.status === 'draft' ? t('continue') : t('view')}</a>
           </p>
         ) : p.status !== 'active' ? (
-          <p className="text-slate-700">{t(`enrollment.${p.status}`)} <a href={apply} className="font-medium text-blue-700 underline">{t('view')}</a></p>
+          <div className="space-y-2">
+            <p className="text-slate-700">{t(`enrollment.${p.status}`)}</p>
+            {item.certificate && (item.certificate.revoked
+              ? <p className="text-sm text-red-800">{t('certificateRevoked')}</p>
+              : <a href={`/${locale}/me/certificates/${item.certificate.code}`}
+                  className="inline-block rounded-md bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800">{t('viewCertificate')}</a>)}
+          </div>
         ) : (
           <>
             {!p.cohort && <p className="text-slate-700">{t('noCohort')}</p>}

@@ -22,6 +22,10 @@ export const programs = pgTable('programs', {
   applicationsCloseAt: timestamp('applications_close_at', { withTimezone: true }),
   startsOn: date('starts_on'),
   endsOn: date('ends_on'),
+  /** Completion rule: share of sessions attended (present or late; excused ones not counted). Null = no minimum. */
+  minAttendancePercent: integer('min_attendance_percent'),
+  /** Completion rule: every required course completed and verified. */
+  requireCourses: boolean('require_courses').notNull().default(true),
   createdBy: uuid('created_by'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -29,6 +33,7 @@ export const programs = pgTable('programs', {
   // Target for composite foreign keys from cohorts, forms and applications.
   unique('programs_org_id_key').on(t.organizationId, t.id),
   index('programs_org_status_idx').on(t.organizationId, t.status),
+  check('programs_min_attendance', sql`${t.minAttendancePercent} is null or ${t.minAttendancePercent} between 0 and 100`),
   check('programs_capacity_positive', sql`${t.capacity} is null or ${t.capacity} > 0`),
   check('programs_window_order', sql`${t.applicationsCloseAt} is null or ${t.applicationsOpenAt} is null or ${t.applicationsCloseAt} > ${t.applicationsOpenAt}`),
   check('programs_dates_order', sql`${t.endsOn} is null or ${t.startsOn} is null or ${t.endsOn} >= ${t.startsOn}`),

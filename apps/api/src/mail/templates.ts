@@ -225,3 +225,24 @@ const sessionChanged: Record<Locale, (s: SessionMail & { change: SessionChange; 
 export function renderSessionChanged(locale: Locale, s: SessionMail & { change: SessionChange; previous: string | null }) {
   return sessionChanged[locale](s);
 }
+
+interface CertificateMail { name: string; programName: string; organizationName: string; code: string; link: string; verifyLink: string }
+
+const certificateIssued: Record<Locale, (c: CertificateMail) => { subject: string; text: string }> = {
+  en: (c) => ({
+    subject: `Congratulations: you completed ${c.programName}`,
+    text: `Hello ${c.name},\n\nCongratulations on completing ${c.programName} at ${c.organizationName}. Your certificate is ready.\n\nView and print it: ${c.link}\n\nVerification code: ${c.code}\nAnyone you give this code to can check your certificate at ${c.verifyLink}. Your name is shown there only if you choose to show it.`,
+  }),
+  'fa-AF': (c) => ({
+    subject: `تبریک: شما ${c.programName} را تکمیل کردید`,
+    text: `سلام ${c.name}،\n\nتکمیل ${c.programName} در ${c.organizationName} را به شما تبریک می‌گوییم. تصدیق‌نامهٔ شما آماده است.\n\nدیدن و چاپ آن: ${c.link}\n\nکد تأیید: ${c.code}\nهر کسی که این کد را به او بدهید می‌تواند تصدیق‌نامهٔ شما را در ${c.verifyLink} بررسی کند. نام شما تنها در صورتی آن‌جا نشان داده می‌شود که خودتان بخواهید.`,
+  }),
+  ps: (c) => ({
+    subject: `مبارک شه: تاسو ${c.programName} بشپړ کړ`,
+    text: `سلام ${c.name}،\n\nد ${c.organizationName} د ${c.programName} بشپړول درته مبارک وي. ستاسو سند چمتو دی.\n\nکتل او چاپول یې: ${c.link}\n\nد تایید کوډ: ${c.code}\nهر څوک چې دا کوډ ورکړئ، کولی شي ستاسو سند په ${c.verifyLink} کې وګوري. ستاسو نوم هلته یوازې هغه وخت ښکاري چې تاسو یې وغواړئ.`,
+  }),
+};
+
+export function renderCertificateIssued(locale: Locale, c: CertificateMail) {
+  return certificateIssued[locale](c);
+}

@@ -15,6 +15,8 @@ const Env = z.object({
   SESSION_REMINDER_POLL_SECONDS: z.coerce.number().int().min(0).default(60),
   /** Sign-in code requests per IP per minute. */
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+  /** Certificate checks per IP per minute. */
+  VERIFY_RATE_LIMIT: z.coerce.number().int().positive().default(20),
 });
 
 export type AppConfig = z.infer<typeof Env>;

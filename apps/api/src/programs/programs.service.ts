@@ -44,6 +44,8 @@ function toColumns(input: Omit<UpdateProgramInput, 'status'>) {
   if (input.applicationsCloseAt !== undefined) out.applicationsCloseAt = input.applicationsCloseAt ? new Date(input.applicationsCloseAt) : null;
   if (input.startsOn !== undefined) out.startsOn = input.startsOn;
   if (input.endsOn !== undefined) out.endsOn = input.endsOn;
+  if (input.minAttendancePercent !== undefined) out.minAttendancePercent = input.minAttendancePercent;
+  if (input.requireCourses !== undefined) out.requireCourses = input.requireCourses;
   return out;
 }
 
@@ -66,6 +68,8 @@ export class ProgramsService {
     return {
       ...publicView(row),
       status: row.status,
+      minAttendancePercent: row.minAttendancePercent,
+      requireCourses: row.requireCourses,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       canEdit: abilityFor(t).can('update', programRef(row.id)),

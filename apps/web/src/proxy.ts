@@ -5,8 +5,8 @@ import { SESSION_COOKIE } from './lib/session-cookie';
 
 const intl = createMiddleware(routing);
 
-/** Paths under /{locale}/ that need no session: sign-in and public program pages. */
-const PUBLIC_SECTIONS = new Set(['sign-in', 'p']);
+/** Paths under /{locale}/ that need no session: sign-in, public program pages and certificate checks. */
+const PUBLIC_SECTIONS = new Set(['sign-in', 'p', 'verify']);
 
 const IDLE_SECONDS = Number(process.env.SESSION_IDLE_HOURS ?? 12) * 3600;
 

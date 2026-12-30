@@ -1,5 +1,5 @@
 import {
-  formatCalendarDate, formatInstantLong, renderApplicationReceived, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSessionChanged, renderSessionReminder, renderSignInCode, type Mailer,
+  formatCalendarDate, formatInstantLong, renderApplicationReceived, renderCertificateIssued, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSessionChanged, renderSessionReminder, renderSignInCode, type Mailer,
 } from '../mail/index.js';
 import { GiveUp, type Handlers } from './outbox-worker.js';
 
@@ -40,6 +40,14 @@ export function createHandlers(mailer: Mailer, webBaseUrl = 'http://localhost:30
         ...renderSessionChanged(locale, {
           ...s, when: formatInstantLong(new Date(startsAt), timezone, locale), minutes: new Intl.NumberFormat(locale).format(durationMinutes), link: `${webBaseUrl}/${locale}/me`,
           previous: previousStartsAt ? formatInstantLong(new Date(previousStartsAt), timezone, locale) : null,
+        }),
+      });
+    },
+    'email.certificate_issued': async ({ to, locale, code, ...c }) => {
+      await mailer.send({
+        to, tag: 'certificate-issued',
+        ...renderCertificateIssued(locale, {
+          ...c, code, link: `${webBaseUrl}/${locale}/me/certificates/${code}`, verifyLink: `${webBaseUrl}/${locale}/verify/${code}`,
         }),
       });
     },

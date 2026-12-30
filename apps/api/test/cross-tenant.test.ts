@@ -89,6 +89,13 @@ describe('cross-tenant isolation', () => {
     await ownerA.post(`/api/v1/o/${alpha.slug}/enrollments/${betaCourse}/progress`).send({ courseId: betaCourse, status: 'completed' }).expect(404);
     await ownerA.post(`/api/v1/o/${alpha.slug}/progress/${betaCourse}/review`).send({ decision: 'verified' }).expect(404);
     await ownerA.post(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}/progress`).send({ courseId: betaCourse, status: 'completed' }).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/completion`).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/report`).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/participants.csv`).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/enrollments/${betaCourse}/complete`).send({ outcome: 'completed' }).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/enrollments/${betaCourse}/certificate`).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/certificates/${betaCourse}/revoke`).send({ reason: 'Hijack' }).expect(404);
+    await ownerA.put(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}/certificate`).send({ showName: true }).expect(404);
     await request(ctx.app.getHttpServer()).get(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}`).expect(404);
   });
 

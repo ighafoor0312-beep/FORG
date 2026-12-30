@@ -21,6 +21,7 @@ import { acceptingApplications, findProgram, type ProgramSummary } from '../prog
 import { findActiveOrg } from '../tenancy/index.js';
 import { ConsentsService } from '../consents/index.js';
 import { EnrollmentService } from '../enrollment/index.js';
+import { CompletionService } from '../completion/index.js';
 import { FormsService } from './forms.service.js';
 import { DecisionsService } from './decisions.service.js';
 
@@ -217,6 +218,7 @@ export class ApplyService {
         await s.tx.delete(reviews).where(eq(reviews.applicationId, row.id));
         await s.tx.delete(reviewAssignments).where(eq(reviewAssignments.applicationId, row.id));
         await EnrollmentService.withdraw(s.tx, row.id, 'application_withdrawn', auth.userId, { erase: true });
+        await CompletionService.eraseHolderForApplication(s.tx, row.id);
       } else if (purpose === 'program_participation') {
         // Leaving the program frees the place.
         await ConsentsService.withdraw(s.tx, row.id, ['program_participation']);

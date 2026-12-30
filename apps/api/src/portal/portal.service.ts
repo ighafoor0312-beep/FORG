@@ -5,6 +5,7 @@ import type { MyProgramItem, MyProgramsView } from '@foroz/contracts';
 import { DB } from '../common/db.module.js';
 import { findProgram } from '../programs/index.js';
 import { participantView } from '../enrollment/index.js';
+import { CompletionService } from '../completion/index.js';
 
 interface ParticipationRow extends Record<string, unknown> {
   organization_id: string; organization_slug: string; organization_name: string; program_id: string;
@@ -34,6 +35,7 @@ export class PortalService {
           application: { status: r.application_status },
           offerExpiresAt: r.offer_expires_at ? new Date(r.offer_expires_at).toISOString() : null,
           participation: r.enrollment_id ? await participantView(tx, r.organization_id, r.enrollment_id) : null,
+          certificate: r.enrollment_id ? await CompletionService.forParticipant(tx, r.organization_id, r.enrollment_id) : null,
         } satisfies MyProgramItem;
       });
       if (item) items.push(item);

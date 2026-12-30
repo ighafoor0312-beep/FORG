@@ -74,6 +74,18 @@ export class ProgressService {
     });
   }
 
+  /** Per enrollment, the courses whose newest verified record says completed. */
+  static async completedCourses(tx: Tx, enrollmentIds: string[]): Promise<Map<string, Set<string>>> {
+    const records = await recordsFor(tx, enrollmentIds);
+    const out = new Map<string, Set<string>>();
+    for (const id of enrollmentIds) {
+      const mine = records.filter((r) => r.enrollmentId === id);
+      const courseIds = [...new Set(mine.map((r) => r.courseId))];
+      out.set(id, new Set(standing(courseIds, mine).filter((p) => p.current?.status === 'completed').map((p) => p.courseId)));
+    }
+    return out;
+  }
+
   private tx<T>(t: TenantContext, fn: (tx: Tx) => Promise<T>) {
     return withTenant(this.handle.db, { organizationId: t.organizationId, userId: t.userId }, fn);
   }

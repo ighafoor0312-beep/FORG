@@ -169,6 +169,20 @@
       "when": 1798631110329,
       "tag": "0023_session_reminders_access",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798632054336,
+      "tag": "0024_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798632055171,
+      "tag": "0025_completion_access",
+      "breakpoints": true
     }
   ]
 }

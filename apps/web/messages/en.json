@@ -133,7 +133,11 @@
     "cohortsCard": "Cohorts and participants",
     "cohortsCardIntro": "Groups, their instructors and mentors, and who is enrolled.",
     "coursesCard": "Courses",
-    "coursesCardIntro": "The courses participants take, and links to them."
+    "coursesCardIntro": "The courses participants take, and links to them.",
+    "completionCard": "Completion and certificates",
+    "completionCardIntro": "Who meets the rules, approving completion, and certificates.",
+    "reportCard": "Report and export",
+    "reportCardIntro": "How far applicants got, and a spreadsheet of participants."
   },
   "PublicProgram": {
     "programsAt": "Programs at {org}",
@@ -779,6 +783,160 @@
       "absent": "Absent",
       "excused": "Excused"
     },
-    "coursesLink": "Your courses and progress"
+    "coursesLink": "Your courses and progress",
+    "viewCertificate": "View your certificate",
+    "certificateRevoked": "Your certificate was withdrawn. Contact the program if you have questions."
+  },
+  "Completion": {
+    "title": "Completion and certificates",
+    "intro": "Each participant against the program’s completion rules. Completing someone issues their certificate and emails it to them.",
+    "rules": "Completion rules",
+    "minAttendance": "Minimum attendance (%)",
+    "minAttendanceHint": "Share of sessions attended, present or late. Excused absences do not count either way. Leave empty for no minimum.",
+    "requireCourses": "All required courses completed and verified",
+    "saveRules": "Save rules",
+    "participants": "Participants",
+    "nobody": "No participants yet.",
+    "readyCount": "{count, plural, one {# participant meets} other {# participants meet}} the rules and can be completed.",
+    "erased": "(details erased)",
+    "ready": "Meets the rules",
+    "notReady": "Does not meet the rules yet",
+    "status": {
+      "active": "Taking part",
+      "completed": "Completed",
+      "did_not_complete": "Did not complete",
+      "withdrawn": "Withdrawn"
+    },
+    "noAttendance": "No attendance yet",
+    "attendance": "Attended {percent, number}% ({attended, number} of {counted, number})",
+    "excused": "{count, number} excused",
+    "courses": "{done, number} of {required, number} required courses",
+    "noCourses": "No required courses",
+    "certificate": "Certificate",
+    "revokedOn": "Certificate withdrawn {when}:",
+    "decide": "Decide",
+    "noteOptional": "Note (optional)",
+    "noteRequired": "Reason (needed, because the rules are not met)",
+    "complete": "Complete and issue certificate",
+    "didNotComplete": "Did not complete",
+    "decideHint": "Both end the participant’s enrollment. Every decision is recorded in the audit log.",
+    "revoke": "Withdraw certificate",
+    "reason": "Reason",
+    "reasonHint": "Recorded in the audit log. The public check shows only that the certificate was withdrawn, not why.",
+    "revokeConfirm": "Withdraw certificate",
+    "reissue": "Issue a new certificate",
+    "notices": {
+      "rules": "Rules saved.",
+      "completed": "Completed. The certificate was issued and emailed.",
+      "did_not_complete": "Marked as did not complete.",
+      "revoked": "Certificate withdrawn.",
+      "reissued": "A new certificate was issued and emailed."
+    },
+    "errors": {
+      "invalid": "Please check what you entered: attendance from 0 to 100.",
+      "rules_not_met": "This participant does not meet the rules. Give a reason to complete them anyway.",
+      "reason_needed": "Please give a reason (at least 3 characters).",
+      "not_active": "This participant is no longer active.",
+      "already_revoked": "This certificate was already withdrawn.",
+      "has_certificate": "This participant already has a valid certificate.",
+      "forbidden": "Only the program’s managers can decide completion.",
+      "unavailable": "Something went wrong. Please try again."
+    }
+  },
+  "Certificate": {
+    "back": "Back to my programs",
+    "print": "Print or save as PDF",
+    "heading": "Certificate of completion",
+    "certifies": "This certifies that",
+    "completed": "has completed",
+    "on": "on {date}",
+    "code": "Verification code:",
+    "checkAt": "Check it at",
+    "nameErased": "(name removed)",
+    "revokedNotice": "This certificate was withdrawn and is no longer valid.",
+    "revokedStamp": "Withdrawn",
+    "privacyTitle": "Your name on the public check",
+    "nameHidden": "Anyone with your code can check this certificate. Your name is not shown to them.",
+    "nameShown": "Anyone with your code can check this certificate and sees your name.",
+    "showName": "Show my name",
+    "hideName": "Hide my name",
+    "privacySaved": "Saved.",
+    "privacyFailed": "Something went wrong. Please try again."
+  },
+  "Verify": {
+    "title": "Check a certificate",
+    "intro": "Type the verification code printed on the certificate.",
+    "codeLabel": "Verification code",
+    "check": "Check",
+    "valid": "This certificate is genuine and valid.",
+    "revoked": "This certificate was withdrawn and is no longer valid.",
+    "revokedHint": "The organization that issued it withdrew it.",
+    "code": "Code",
+    "holder": "Holder",
+    "holderHidden": "Not shown: the holder chose to keep their name private.",
+    "program": "Program",
+    "organization": "Issued by",
+    "completedOn": "Completed on",
+    "notFound": "No certificate has the code {code}.",
+    "notFoundHint": "Check the code for typing mistakes. It has 12 letters and digits.",
+    "another": "Check another code",
+    "tooMany": "Too many checks from your connection. Please wait a minute and try again."
+  },
+  "Report": {
+    "title": "Program report",
+    "intro": "Counts across this program, from first application to certificate.",
+    "export": "Download participants (CSV)",
+    "exportHint": "The download has each participant’s name, email, attendance, courses and certificate. It is recorded in the audit log. Keep it safe and delete it when you are done.",
+    "funnel": "From application to certificate",
+    "empty": "Nobody has applied yet.",
+    "funnelHint": "Each bar is a share of everyone who started an application. Selected and offered count each person’s latest decision and offer.",
+    "tooltip": "{step}: {n, number} ({percent, number}% of those who started)",
+    "countPercent": "{n, number} · {percent, number}%",
+    "n": "{n, number}",
+    "steps": {
+      "started": "Started an application",
+      "submitted": "Submitted",
+      "selected": "Selected",
+      "offered": "Offered a place",
+      "accepted": "Accepted",
+      "enrolled": "Enrolled",
+      "completed": "Completed",
+      "certified": "Holds a valid certificate"
+    },
+    "applications": "Applications now",
+    "a": {
+      "draft": "Drafts",
+      "submitted": "Submitted",
+      "withdrawn": "Withdrawn"
+    },
+    "decisions": "Latest decisions on submitted applications",
+    "d": {
+      "selected": "Selected",
+      "waitlisted": "Waitlisted",
+      "rejected": "Not selected",
+      "undecided": "Not decided yet"
+    },
+    "offers": "Latest offers",
+    "o": {
+      "pending": "Waiting for an answer",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired",
+      "withdrawn": "Withdrawn"
+    },
+    "enrollments": "Participants and certificates",
+    "e": {
+      "active": "Taking part",
+      "completed": "Completed",
+      "did_not_complete": "Did not complete",
+      "withdrawn": "Withdrawn"
+    },
+    "c": {
+      "valid": "Valid certificates",
+      "revoked": "Withdrawn certificates"
+    },
+    "byCohort": "By group",
+    "cohort": "Group",
+    "noCohort": "No group yet"
   }
 }

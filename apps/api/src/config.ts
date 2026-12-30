@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+const Env = z.object({
+  NODE_ENV: z.string().default('development'),
+  DATABASE_URL: z.url(),
+  PORT: z.coerce.number().int().default(3001),
+  COOKIE_SECURE: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  SESSION_IDLE_HOURS: z.coerce.number().positive().default(12),
+  /** Comma-separated origins allowed to make state-changing requests with the session cookie. */
+  ALLOWED_ORIGINS: z.string().default('http://localhost:3000'),
+  /** Sign-in code requests per IP per minute. */
+  AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+});
+
+export type AppConfig = z.infer<typeof Env>;
+export const CONFIG = Symbol('CONFIG');
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  return Env.parse(env);
+}

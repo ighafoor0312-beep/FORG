@@ -1,0 +1,161 @@
+import type { Locale } from '@foroz/contracts';
+
+/**
+ * Email text per language. Dari and Pashto are drafts awaiting native-speaker
+ * review, like apps/web/messages. Plain text only: it renders everywhere and
+ * keeps the code easy to copy on any phone.
+ */
+const signInCode: Record<Locale, (code: string) => { subject: string; text: string }> = {
+  en: (code) => ({
+    subject: `${code} is your FOROZ sign-in code`,
+    text: `Your FOROZ sign-in code is ${code}\n\nIt expires in 10 minutes. If you did not ask for it, you can ignore this email.`,
+  }),
+  'fa-AF': (code) => ({
+    subject: `کد ورود شما به FOROZ: ${code}`,
+    text: `کد ورود شما به FOROZ:\n${code}\n\nاین کد پس از ۱۰ دقیقه باطل می‌شود. اگر شما آن را درخواست نکرده‌اید، این ایمیل را نادیده بگیرید.`,
+  }),
+  ps: (code) => ({
+    subject: `FOROZ ته د ننوتلو کوډ: ${code}`,
+    text: `FOROZ ته ستاسو د ننوتلو کوډ:\n${code}\n\nدا کوډ له ۱۰ دقیقو وروسته باطلېږي. که تاسو دا نه وي غوښتی، دا برېښنالیک له پامه وغورځوئ.`,
+  }),
+};
+
+export function renderSignInCode(locale: Locale, code: string) {
+  return signInCode[locale](code);
+}
+
+interface Received { name: string; programName: string; organizationName: string }
+
+const applicationReceived: Record<Locale, (r: Received) => { subject: string; text: string }> = {
+  en: (r) => ({
+    subject: `We received your application: ${r.programName}`,
+    text: `Hello ${r.name},\n\nThank you for applying to ${r.programName} at ${r.organizationName}. We have received your application.\n\nWe will email you when there is a decision. You can see what you sent at any time by signing in with this email address.`,
+  }),
+  'fa-AF': (r) => ({
+    subject: `درخواست شما دریافت شد: ${r.programName}`,
+    text: `سلام ${r.name}،\n\nاز این‌که برای ${r.programName} در ${r.organizationName} درخواست داده‌اید سپاس‌گزاریم. درخواست شما دریافت شد.\n\nهنگامی که تصمیمی گرفته شود به شما ایمیل می‌فرستیم. هر زمان می‌توانید با ورود با همین ایمیل، آن‌چه را فرستاده‌اید ببینید.`,
+  }),
+  ps: (r) => ({
+    subject: `ستاسو غوښتنلیک ترلاسه شو: ${r.programName}`,
+    text: `سلام ${r.name}،\n\nمننه چې د ${r.organizationName} په ${r.programName} کې مو غوښتنلیک ورکړ. ستاسو غوښتنلیک ترلاسه شو.\n\nکله چې پرېکړه وشي، تاسو ته به برېښنالیک درولېږو. هر وخت کولی شئ په همدې برېښنالیک د ننوتلو سره هغه څه وګورئ چې مو لېږلي دي.`,
+  }),
+};
+
+export function renderApplicationReceived(locale: Locale, r: Received) {
+  return applicationReceived[locale](r);
+}
+
+interface Assigned { programName: string; label: string; link: string }
+
+/** Staff email: English-first like the staff screens, with Dari and Pashto drafts. */
+const reviewAssigned: Record<Locale, (a: Assigned) => { subject: string; text: string }> = {
+  en: (a) => ({
+    subject: `Application ${a.label} is ready for your review`,
+    text: `You have been asked to review application ${a.label} for ${a.programName}.\n\nOpen it here: ${a.link}`,
+  }),
+  'fa-AF': (a) => ({
+    subject: `درخواست ${a.label} آمادهٔ بررسی شماست`,
+    text: `از شما خواسته شده است درخواست ${a.label} را برای ${a.programName} بررسی کنید.\n\nاین‌جا باز کنید: ${a.link}`,
+  }),
+  ps: (a) => ({
+    subject: `غوښتنلیک ${a.label} ستاسو کتنې ته چمتو دی`,
+    text: `تاسو څخه غوښتل شوي چې د ${a.programName} لپاره غوښتنلیک ${a.label} وګورئ.\n\nدلته یې پرانیزئ: ${a.link}`,
+  }),
+};
+
+export function renderReviewAssigned(locale: Locale, a: Assigned) {
+  return reviewAssigned[locale](a);
+}
+
+interface Released {
+  name: string; programName: string; organizationName: string;
+  outcome: 'selected' | 'waitlisted' | 'rejected'; link: string; deadline: string | null;
+}
+
+/** The decision itself, in the applicant's language. A rejection is said kindly and plainly. */
+const decisionReleased: Record<Locale, (r: Released) => { subject: string; text: string }> = {
+  en: (r) => ({
+    selected: {
+      subject: `You have been offered a place: ${r.programName}`,
+      text: `Hello ${r.name},\n\nCongratulations! ${r.organizationName} is offering you a place in ${r.programName}.\n\nPlease accept or decline${r.deadline ? ` by ${r.deadline}` : ''}: ${r.link}\n\nIf you do not answer in time, the place may be offered to someone else.`,
+    },
+    waitlisted: {
+      subject: `You are on the waiting list: ${r.programName}`,
+      text: `Hello ${r.name},\n\nThank you for applying to ${r.programName} at ${r.organizationName}. All places are offered for now, and you are on the waiting list. If a place becomes free, we will email you.\n\nYou can check your application at any time: ${r.link}`,
+    },
+    rejected: {
+      subject: `Your application to ${r.programName}`,
+      text: `Hello ${r.name},\n\nThank you for applying to ${r.programName} at ${r.organizationName}. We had more applicants than places, and we are not able to offer you a place this time.\n\nWe hope you will apply to a future program.`,
+    },
+  })[r.outcome],
+  'fa-AF': (r) => ({
+    selected: {
+      subject: `برای شما جای پیشنهاد شده است: ${r.programName}`,
+      text: `سلام ${r.name}،\n\nتبریک! ${r.organizationName} در ${r.programName} برای شما جای پیشنهاد می‌کند.\n\nلطفاً${r.deadline ? ` تا ${r.deadline}` : ''} بپذیرید یا رد کنید: ${r.link}\n\nاگر به‌موقع پاسخ ندهید، ممکن است این جای به شخص دیگری پیشنهاد شود.`,
+    },
+    waitlisted: {
+      subject: `شما در فهرست انتظار هستید: ${r.programName}`,
+      text: `سلام ${r.name}،\n\nاز درخواست شما برای ${r.programName} در ${r.organizationName} سپاس‌گزاریم. اکنون همهٔ جای‌ها پیشنهاد شده و شما در فهرست انتظار هستید. اگر جایی خالی شود، به شما ایمیل می‌فرستیم.\n\nهر زمان می‌توانید درخواست خود را ببینید: ${r.link}`,
+    },
+    rejected: {
+      subject: `درخواست شما برای ${r.programName}`,
+      text: `سلام ${r.name}،\n\nاز درخواست شما برای ${r.programName} در ${r.organizationName} سپاس‌گزاریم. شمار درخواست‌دهندگان از جای‌ها بیشتر بود و این بار نمی‌توانیم برای شما جای پیشنهاد کنیم.\n\nامیدواریم برای برنامه‌های آینده درخواست دهید.`,
+    },
+  })[r.outcome],
+  ps: (r) => ({
+    selected: {
+      subject: `تاسو ته ځای وړاندې شوی: ${r.programName}`,
+      text: `سلام ${r.name}،\n\nمبارک شه! ${r.organizationName} تاسو ته په ${r.programName} کې ځای وړاندې کوي.\n\nمهرباني وکړئ${r.deadline ? ` تر ${r.deadline} پورې` : ''} یې ومنئ یا یې رد کړئ: ${r.link}\n\nکه په وخت ځواب ورنه کړئ، ښايي دا ځای بل چا ته وړاندې شي.`,
+    },
+    waitlisted: {
+      subject: `تاسو د انتظار په لست کې یاست: ${r.programName}`,
+      text: `سلام ${r.name}،\n\nد ${r.organizationName} په ${r.programName} کې د غوښتنلیک له امله مننه. اوس ټول ځایونه وړاندې شوي او تاسو د انتظار په لست کې یاست. که کوم ځای خالي شي، تاسو ته به برېښنالیک درولېږو.\n\nهر وخت کولی شئ خپل غوښتنلیک وګورئ: ${r.link}`,
+    },
+    rejected: {
+      subject: `د ${r.programName} لپاره ستاسو غوښتنلیک`,
+      text: `سلام ${r.name}،\n\nد ${r.organizationName} په ${r.programName} کې د غوښتنلیک له امله مننه. غوښتونکي له ځایونو ډېر وو او دا ځل تاسو ته ځای نه شو وړاندې کولی.\n\nهیله ده چې راتلونکو پروګرامونو ته غوښتنلیک ورکړئ.`,
+    },
+  })[r.outcome],
+};
+
+export function renderDecisionReleased(locale: Locale, r: Released) {
+  return decisionReleased[locale](r);
+}
+
+interface Welcome {
+  name: string; programName: string; organizationName: string; link: string;
+  /** Cohort name and its start date already formatted in the participant's language, if placed. */
+  cohortName: string | null; starts: string | null;
+}
+
+/** Sent after an offer is accepted. Dari and Pashto are drafts awaiting a native-speaker review. */
+const enrollmentWelcome: Record<Locale, (w: Welcome) => { subject: string; text: string }> = {
+  en: (w) => ({
+    subject: `Welcome to ${w.programName}`,
+    text: `Hello ${w.name},\n\nYou have accepted your place in ${w.programName} at ${w.organizationName}. Welcome!\n\n${
+      w.cohortName
+        ? `Your group is ${w.cohortName}${w.starts ? `, starting on ${w.starts}` : ''}.`
+        : 'The program team will place you in a group and let you know.'
+    }\n\nYou can see your place in the program at any time: ${w.link}`,
+  }),
+  'fa-AF': (w) => ({
+    subject: `به ${w.programName} خوش آمدید`,
+    text: `سلام ${w.name}،\n\nشما جای خود را در ${w.programName} در ${w.organizationName} پذیرفتید. خوش آمدید!\n\n${
+      w.cohortName
+        ? `گروه شما ${w.cohortName} است${w.starts ? ` و در ${w.starts} آغاز می‌شود` : ''}.`
+        : 'تیم برنامه شما را در یک گروه جای می‌دهد و به شما خبر می‌دهد.'
+    }\n\nهر زمان می‌توانید جای خود را در برنامه ببینید: ${w.link}`,
+  }),
+  ps: (w) => ({
+    subject: `${w.programName} ته ښه راغلاست`,
+    text: `سلام ${w.name}،\n\nتاسو د ${w.organizationName} په ${w.programName} کې خپل ځای ومنه. ښه راغلاست!\n\n${
+      w.cohortName
+        ? `ستاسو ډله ${w.cohortName} ده${w.starts ? ` او په ${w.starts} پیلېږي` : ''}.`
+        : 'د پروګرام ټیم به تاسو په یوه ډله کې ځای کړي او خبر به مو کړي.'
+    }\n\nهر وخت کولی شئ په پروګرام کې خپل ځای وګورئ: ${w.link}`,
+  }),
+};
+
+export function renderEnrollmentWelcome(locale: Locale, w: Welcome) {
+  return enrollmentWelcome[locale](w);
+}

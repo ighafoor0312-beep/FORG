@@ -1,0 +1,68 @@
+import { sql } from 'drizzle-orm';
+import { check, date, foreignKey, index, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { createdAt, id, updatedAt } from './common.js';
+import { organizations } from './platform.js';
+
+// ---------- Programs (owned by the programs module) ----------
+
+/** draft: staff only · published: listed publicly · archived: read-only history. Programs are never deleted. */
+export const programStatus = pgEnum('program_status', ['draft', 'published', 'archived']);
+
+export const programs = pgTable('programs', {
+  id: id(),
+  organizationId: uuid('organization_id').notNull().references(() => organizations.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  description: text('description').notNull().default(''),
+  status: programStatus('status').notNull().default('draft'),
+  /** Places available. Null = not limited. */
+  capacity: integer('capacity'),
+  /** IANA zone the program's dates are shown and entered in, e.g. Asia/Kabul. */
+  timezone: text('timezone').notNull().default('Asia/Kabul'),
+  applicationsOpenAt: timestamp('applications_open_at', { withTimezone: true }),
+  applicationsCloseAt: timestamp('applications_close_at', { withTimezone: true }),
+  startsOn: date('starts_on'),
+  endsOn: date('ends_on'),
+  createdBy: uuid('created_by'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  // Target for composite foreign keys from cohorts, forms and applications.
+  unique('programs_org_id_key').on(t.organizationId, t.id),
+  index('programs_org_status_idx').on(t.organizationId, t.status),
+  check('programs_capacity_positive', sql`${t.capacity} is null or ${t.capacity} > 0`),
+  check('programs_window_order', sql`${t.applicationsCloseAt} is null or ${t.applicationsOpenAt} is null or ${t.applicationsCloseAt} > ${t.applicationsOpenAt}`),
+  check('programs_dates_order', sql`${t.endsOn} is null or ${t.startsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
+  // Only a program with an application window can be public.
+  check('programs_published_has_window', sql`${t.status} <> 'published' or (${t.applicationsOpenAt} is not null and ${t.applicationsCloseAt} is not null)`),
+]);
+
+/**
+ * A group of participants in one program who study together, with its own staff
+ * (instructors and mentors hold roles scoped to the cohort). Never deleted once
+ * someone is enrolled in it.
+ */
+export const cohorts = pgTable('cohorts', {
+  id: id(),
+  organizationId: uuid('organization_id').notNull(),
+  programId: uuid('program_id').notNull(),
+  name: text('name').notNull(),
+  /** Places in this cohort. Null = not limited (the program's capacity still applies). */
+  capacity: integer('capacity'),
+  startsOn: date('starts_on'),
+  endsOn: date('ends_on'),
+  createdBy: uuid('created_by'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  foreignKey({
+    name: 'cohorts_program_fk',
+    columns: [t.organizationId, t.programId],
+    foreignColumns: [programs.organizationId, programs.id],
+  }).onDelete('cascade'),
+  unique('cohorts_org_id_key').on(t.organizationId, t.id),
+  // Target for enrollments, so an enrollment's cohort is always in the enrollment's program.
+  unique('cohorts_org_program_id_key').on(t.organizationId, t.programId, t.id),
+  unique('cohorts_program_name_key').on(t.programId, t.name),
+  check('cohorts_capacity_positive', sql`${t.capacity} is null or ${t.capacity} > 0`),
+  check('cohorts_dates_order', sql`${t.endsOn} is null or ${t.startsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
+]);

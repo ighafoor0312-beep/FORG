@@ -1,0 +1,3 @@
+// Public API of the enrollment module. Other modules import only from here (ADR-0001).
+export { EnrollmentModule } from './enrollment.module.js';
+export { EnrollmentService, type EnrollRequest } from './enrollment.service.js';

@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@embedded-postgres/linux-x64": true
+  "@nestjs/core": true
+  "@swc/core": true
+  esbuild: true
+  # Ships prebuilt binaries (used by next-intl); its install script only compiles a fallback.
+  "@parcel/watcher": false

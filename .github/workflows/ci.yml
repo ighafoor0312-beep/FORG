@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Module boundaries (ADR-0001): modules import each other only through index.ts,
+      # along the dependencies allowed in scripts/check-boundaries.mjs.
+      - run: pnpm lint:boundaries
+      # Typecheck, then tests. The API tests start a real PostgreSQL 17 and include
+      # the cross-tenant isolation suite, which blocks merging when it fails.
+      - run: pnpm turbo run typecheck test
+
+  lighthouse:
+    # Performance budget from the System Architecture Document: under 150 KB of compressed
+    # JavaScript and LCP under 3 s on simulated slow 3G with a mid-range Android phone.
+    # Routes and budgets are in apps/web/scripts/lighthouse.mjs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=@foroz/web
+      # The runner image includes Google Chrome, which Lighthouse finds by itself.
+      - run: pnpm --filter @foroz/web lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: apps/web/.lighthouse/
+          if-no-files-found: ignore

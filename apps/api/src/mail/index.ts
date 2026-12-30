@@ -4,3 +4,4 @@ export { PostmarkMailer } from './postmark.js';
 export {
   renderApplicationReceived, renderDecisionReleased, renderEnrollmentWelcome, renderReviewAssigned, renderSignInCode,
 } from './templates.js';
+export { formatCalendarDate, formatInstantLong } from './dates.js';

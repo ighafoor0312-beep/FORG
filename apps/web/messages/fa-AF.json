@@ -3,7 +3,8 @@
     "name": "FOROZ",
     "skip": "رفتن به محتوا",
     "signOut": "خروج",
-    "language": "زبان"
+    "language": "زبان",
+    "myPrograms": "برنامه‌های من"
   },
   "SignIn": {
     "title": "ورود",
@@ -736,5 +737,48 @@
       "invalid": "لطفاً انتخاب کنید تا کجا رسیده‌اید، درصد از ۰ تا ۱۰۰، و لینک کامل که با https:// آغاز شود.",
       "failed": "مشکلی پیش آمد. لطفاً دوباره کوشش کنید."
     }
+  },
+  "Portal": {
+    "title": "برنامه‌های من",
+    "empty": "شما هنوز در هیچ برنامه‌ای درخواست نداده‌اید.",
+    "cohort": "گروه: <b>{name}</b>",
+    "offer": "به شما جای پیشنهاد شده است. لطفاً تا {when} پاسخ دهید.",
+    "answerOffer": "پاسخ به پیشنهاد",
+    "application": {
+      "draft": "درخواست شما هنوز فرستاده نشده است.",
+      "submitted": "درخواست شما دریافت شد.",
+      "withdrawn": "شما این درخواست را پس گرفتید."
+    },
+    "continue": "ادامه",
+    "view": "دیدن",
+    "enrollment": {
+      "active": "شما اشتراک دارید.",
+      "completed": "شما این برنامه را تکمیل کردید.",
+      "withdrawn": "شما دیگر اشتراک ندارید.",
+      "did_not_complete": "این برنامه برای شما پایان یافته است."
+    },
+    "noCohort": "به زودی در یک گروه جای داده می‌شوید. جلسه‌های شما این‌جا نشان داده می‌شوند.",
+    "upcoming": "جلسه‌های بعدی",
+    "noUpcoming": "هنوز جلسه‌ای برنامه‌ریزی نشده است.",
+    "cancelled": "لغو شده",
+    "now": "اکنون",
+    "join": "پیوستن به جلسه",
+    "minutes": "{count, plural, one {# دقیقه} other {# دقیقه}}",
+    "attendanceLabel": "حاضری",
+    "attended": "در {attended, number} از {taken, number} جلسه حاضر بوده‌اید",
+    "noAttendance": "هنوز گرفته نشده",
+    "coursesLabel": "کورس‌های الزامی",
+    "coursesDone": "{done, number} از {total, number} تکمیل شده",
+    "noCourses": "هنوز نیست",
+    "waiting": "{count, plural, one {# گزارش منتظر بررسی} other {# گزارش منتظر بررسی}}",
+    "recent": "جلسه‌های گذشته",
+    "notTaken": "ثبت نشده",
+    "attendance": {
+      "present": "حاضر",
+      "late": "با تأخیر",
+      "absent": "غایب",
+      "excused": "با رخصت"
+    },
+    "coursesLink": "کورس‌ها و پیشرفت شما"
   }
 }

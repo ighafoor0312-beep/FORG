@@ -11,6 +11,7 @@ import { ProgramsModule } from './programs/index.js';
 import { ApplicationsModule } from './applications/index.js';
 import { ConsentsModule } from './consents/index.js';
 import { EnrollmentModule } from './enrollment/index.js';
+import { PortalModule } from './portal/index.js';
 
 @Module({})
 export class AppModule {
@@ -38,7 +39,7 @@ export class AppModule {
         ProgramsModule,
         ApplicationsModule,
         ConsentsModule,
-        EnrollmentModule,
+        EnrollmentModule, PortalModule,
       ],
       controllers: [MeController],
       providers: [

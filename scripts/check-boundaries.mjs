@@ -25,6 +25,7 @@ export const MODULE_DEPS = {
   identity: ['outbox'],
   tenancy: ['identity', 'access', 'audit'],
   me: ['identity'],
+  portal: ['identity', 'programs', 'enrollment'],
   programs: ['identity', 'tenancy', 'access', 'audit'],
   consents: ['identity', 'tenancy', 'access', 'audit'],
   enrollment: ['identity', 'tenancy', 'access', 'audit', 'programs'],

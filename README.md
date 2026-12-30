@@ -39,7 +39,9 @@ Phase 3 (delivery) so far:
 
 - Courses and progress: a program's managers list its courses (title in up to three languages, link to where it is taken, due date, required or optional; archived, never deleted). Staff record progress, which counts at once; participants send their own updates from their application page, which count once a cohort instructor or mentor or a program manager accepts them; a turned-down update tells the participant why. Progress records are never rewritten, so the full history stays. Staff screens: a cohort's progress grid and each participant's page.
 
-Next in Phase 3: the participant portal and session reminders.
+- Participant portal (`/{locale}/me`, linked as "My programs"): everything a person applied to or takes part in, in any organization. For each program: their group, the next sessions with a join link (cancelled ones marked), their attendance, required courses completed, past sessions with their own attendance, and offers waiting for an answer. People who are not staff anywhere land here after signing in. The cross-organization list comes from one narrow database function, `my_participation()`, which returns only the signed-in person's own rows; everything else is read inside each organization's own tenant.
+
+Next in Phase 3: session reminders by email.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

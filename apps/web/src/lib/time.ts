@@ -39,12 +39,27 @@ export function instantToLocalInput(iso: string | null, timeZone: string): strin
 
 /** A readable date and time in the program's zone, in the viewer's language. */
 export function formatInstant(iso: string, timeZone: string, locale: string): string {
+  if (locale === 'ps') return pashto(new Date(iso), timeZone, true);
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(iso));
 }
 
 /** A YYYY-MM-DD calendar date in the viewer's language (no time zone shift). */
 export function formatDate(date: string, locale: string): string {
+  if (locale === 'ps') return pashto(new Date(`${date}T00:00:00Z`), 'UTC', false);
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/**
+ * Pashto dates as "۹ مرغومی ۱۴۰۵، ۱۶:۰۹". ICU's Pashto pattern puts the era first
+ * ("AP ۱۴۰۵ مرغومی ۹"), which reads oddly, so the parts are put together here.
+ */
+function pashto(d: Date, timeZone: string, withTime: boolean): string {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('ps', {
+    timeZone, day: 'numeric', month: 'long', year: 'numeric',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : {}),
+  }).formatToParts(d).map((p) => [p.type, p.value]));
+  const day = `${parts.day} ${parts.month} ${parts.year}`;
+  return withTime ? `${day}، ${parts.hour}:${parts.minute}` : day;
 }
 
 /** The zone's name in the viewer's language, e.g. "Afghanistan Time". Falls back to the IANA id. */

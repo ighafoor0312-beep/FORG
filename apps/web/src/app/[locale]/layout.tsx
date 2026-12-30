@@ -34,6 +34,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             </a>
             <div className="flex flex-wrap items-center gap-4">
               <LanguageSwitcher current={locale} label={t('language')} />
+              {signedIn && <a href={`/${locale}/me`} className="text-sm font-medium text-blue-700 underline">{t('myPrograms')}</a>}
               {signedIn && (
                 <form action={signOut}>
                   <input type="hidden" name="locale" value={locale} />

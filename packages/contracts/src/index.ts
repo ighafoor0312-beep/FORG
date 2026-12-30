@@ -787,3 +787,41 @@ export interface ParticipantProgressView {
   history: ProgressRecordView[];
   canRecord: boolean;
 }
+
+// ---------- Participant portal ----------
+
+export interface MySessionView {
+  id: string;
+  title: string;
+  startsAt: string;
+  durationMinutes: number;
+  location: string;
+  notes: string;
+  status: ClassSessionStatus;
+  /** The participant's own attendance, once taken. */
+  attendance: AttendanceStatus | null;
+}
+
+/** What a participant sees of one program they take part in. */
+export interface MyParticipationView {
+  status: EnrollmentStatus;
+  cohort: { name: string; startsOn: string | null; endsOn: string | null } | null;
+  /** Upcoming sessions of their cohort, soonest first, cancelled ones included so changes show. */
+  upcoming: MySessionView[];
+  /** Sessions already held, newest first. */
+  recent: MySessionView[];
+  attendance: { attended: number; taken: number };
+  courses: { requiredDone: number; requiredTotal: number; waiting: number };
+}
+
+/** One program a person applied to or takes part in, in any organization. */
+export interface MyProgramItem {
+  organization: { slug: string; name: string };
+  program: { id: string; name: string; timezone: string };
+  application: { status: 'draft' | 'submitted' | 'withdrawn' };
+  /** An offer waiting for an answer, with when it lapses. */
+  offerExpiresAt: string | null;
+  participation: MyParticipationView | null;
+}
+
+export interface MyProgramsView { items: MyProgramItem[] }

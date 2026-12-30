@@ -3,7 +3,8 @@
     "name": "FOROZ",
     "skip": "Skip to content",
     "signOut": "Sign out",
-    "language": "Language"
+    "language": "Language",
+    "myPrograms": "My programs"
   },
   "SignIn": {
     "title": "Sign in",
@@ -736,5 +737,48 @@
       "invalid": "Please choose how far you are, a percent from 0 to 100, and a full link starting with https://.",
       "failed": "Something went wrong. Please try again."
     }
+  },
+  "Portal": {
+    "title": "My programs",
+    "empty": "You have not applied to any program yet.",
+    "cohort": "Group: <b>{name}</b>",
+    "offer": "You have been offered a place. Please answer by {when}.",
+    "answerOffer": "Answer the offer",
+    "application": {
+      "draft": "Your application is not sent yet.",
+      "submitted": "Your application was received.",
+      "withdrawn": "You withdrew this application."
+    },
+    "continue": "Continue",
+    "view": "View",
+    "enrollment": {
+      "active": "You are taking part.",
+      "completed": "You completed this program.",
+      "withdrawn": "You are no longer taking part.",
+      "did_not_complete": "This program has ended for you."
+    },
+    "noCohort": "You will be placed in a group soon. Your sessions will show here.",
+    "upcoming": "Next sessions",
+    "noUpcoming": "No sessions are scheduled yet.",
+    "cancelled": "Cancelled",
+    "now": "Now",
+    "join": "Join the session",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "attendanceLabel": "Attendance",
+    "attended": "{attended, number} of {taken, number} sessions attended",
+    "noAttendance": "Not taken yet",
+    "coursesLabel": "Required courses",
+    "coursesDone": "{done, number} of {total, number} completed",
+    "noCourses": "None yet",
+    "waiting": "{count, plural, one {# update waiting to be checked} other {# updates waiting to be checked}}",
+    "recent": "Past sessions",
+    "notTaken": "Not recorded",
+    "attendance": {
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused"
+    },
+    "coursesLink": "Your courses and progress"
   }
 }

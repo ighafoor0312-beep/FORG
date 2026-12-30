@@ -14,6 +14,11 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const res = await api<{ items: Membership[] }>('/me/memberships');
   if (res.status === 401) redirect(`/${locale}/sign-in`);
   const items = res.data?.items.filter((m) => m.status === 'active') ?? [];
+  // Participants who are not staff anywhere go straight to their programs.
+  if (items.length === 0) {
+    const mine = await api<{ items: unknown[] }>('/me/programs');
+    if (mine.data?.items.length) redirect(`/${locale}/me`);
+  }
 
   return (
     <section>

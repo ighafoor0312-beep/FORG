@@ -148,6 +148,13 @@
       "when": 1798629090190,
       "tag": "0020_progress_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798630578629,
+      "tag": "0021_my_participation",
+      "breakpoints": true
     }
   ]
 }

@@ -37,7 +37,9 @@ Phase 2 is done.
 Phase 3 (delivery) so far:
 - Class sessions and attendance (`enrollment` module): a cohort's instructors and mentors, the program's managers and admins schedule sessions (start time entered in the program's time zone, length, room or meeting link, notes) and cancel them; cancelled sessions stay listed and are never deleted. Attendance (present, late, absent, excused) is taken once a session has started, for the cohort's participants, and can be corrected; people who moved to another cohort keep their past records. Every change is in the audit log without names. Staff screens: `/{locale}/o/{org}/programs/{id}/cohorts/{cohortId}` and its sessions, without JavaScript.
 
-Next in Phase 3: progress records (participants can submit their own, which count once staff verify them), the participant portal, and session reminders.
+- Courses and progress: a program's managers list its courses (title in up to three languages, link to where it is taken, due date, required or optional; archived, never deleted). Staff record progress, which counts at once; participants send their own updates from their application page, which count once a cohort instructor or mentor or a program manager accepts them; a turned-down update tells the participant why. Progress records are never rewritten, so the full history stays. Staff screens: a cohort's progress grid and each participant's page.
+
+Next in Phase 3: the participant portal and session reminders.
 
 Still open in Phase 1: Google sign-in, two-factor for admins, and a native-speaker review of the Dari and Pashto text (screens and emails).
 

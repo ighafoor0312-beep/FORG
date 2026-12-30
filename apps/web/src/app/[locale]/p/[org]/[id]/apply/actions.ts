@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { ConsentPurpose, OrgSlug, type ApplicationFieldErrors, type Answers } from '@foroz/contracts';
+import { ConsentPurpose, OrgSlug, ProgressInput, type ApplicationFieldErrors, type Answers } from '@foroz/contracts';
 import { isLocale, routing } from '@/i18n/routing';
 import { api } from '@/lib/api';
 import { toLatinDigits } from '@/lib/digits';
@@ -124,4 +124,28 @@ export async function changeConsent(formData: FormData) {
   if (res.status === 401) redirect(`/${locale}/sign-in?next=${encodeURIComponent(here.slice(locale.length + 1))}`);
   if (res.status === 409 && res.data?.code === 'consent_changed') redirect(`${here}?consent=changed#privacy`);
   redirect(res.status === 200 ? `${here}?privacy=saved#privacy` : `${here}?privacy=failed#privacy`);
+}
+
+/** A participant's own progress update on one course; it counts once staff verify it. */
+export async function submitProgress(formData: FormData) {
+  const locale = isLocale(String(formData.get('locale'))) ? String(formData.get('locale')) : routing.defaultLocale;
+  const org = OrgSlug.safeParse(formData.get('org'));
+  const programId = String(formData.get('programId') ?? '');
+  if (!org.success || !UUID.test(programId)) redirect(`/${locale}`);
+  const here = `/${locale}/p/${org.data}/${programId}/apply`;
+  const courseId = String(formData.get('courseId') ?? '');
+  const percentText = toLatinDigits(String(formData.get('percent') ?? '')).trim();
+  const body = ProgressInput.safeParse({
+    courseId,
+    status: String(formData.get('status') ?? ''),
+    percent: percentText === '' ? null : Number(percentText),
+    note: String(formData.get('note') ?? ''),
+    evidenceUrl: String(formData.get('evidenceUrl') ?? '').trim(),
+  });
+  const back = (code: string) => `${here}?progress=${code}&course=${encodeURIComponent(courseId)}#courses`;
+  if (!body.success || body.data.status === 'not_started') redirect(back('invalid'));
+  const res = await api<{ code?: string }>(`/public/o/${org.data}/programs/${programId}/progress`, { method: 'POST', body: body.data });
+  if (res.status === 401) redirect(`/${locale}/sign-in?next=${encodeURIComponent(here.slice(locale.length + 1))}`);
+  if (res.status === 201) redirect(back('sent'));
+  redirect(back(res.status === 409 && res.data?.code === 'pending' ? 'pending' : res.status === 400 ? 'invalid' : 'failed'));
 }

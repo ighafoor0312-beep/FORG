@@ -6,6 +6,7 @@ import { DB } from '../common/db.module.js';
 import type { TenantContext } from '../common/request.js';
 import { abilityFor, cohortRef } from '../access/index.js';
 import { AuditService } from '../audit/index.js';
+import { ProgressService } from './progress.service.js';
 import { findCohort, findProgram, listCohorts, type CohortSummary } from '../programs/index.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,6 +109,7 @@ export class EnrollmentService {
       status: row.status,
       enrolledAt: row.createdAt.toISOString(),
       cohort: cohort && { name: cohort.name, startsOn: cohort.startsOn, endsOn: cohort.endsOn },
+      courses: await ProgressService.forParticipant(tx, row),
     };
   }
 

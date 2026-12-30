@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { formatDate, formatInstant, zoneName } from '@/lib/time';
 import { ApplyForm, type ApplyLabels } from './apply-form';
 import { changeConsent, respondToOffer } from './actions';
+import { MyCourses } from './my-courses';
 
 const ANSWER_ERRORS: AnswerError[] = ['required', 'invalid', 'too_long'];
 
@@ -66,6 +67,11 @@ export default async function ApplyPage({ params, searchParams }: PageProps<'/[l
               {t('receivedBody', { when: formatInstant(application.submittedAt!, program.timezone, locale) })}
             </p>
           </div>
+        )}
+        {enrollment?.status === 'active' && (
+          <MyCourses courses={enrollment.courses} locale={locale} hidden={{ org, programId: id, locale }}
+            notice={typeof query.progress === 'string' ? query.progress : undefined}
+            noticeCourse={typeof query.course === 'string' ? query.course : undefined} />
         )}
         {application.status !== 'withdrawn' && (
           <Summary questions={form.questions} application={application} locale={locale}

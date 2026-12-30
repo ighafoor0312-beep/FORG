@@ -15,6 +15,7 @@ describe('cross-tenant isolation', () => {
   let betaProgram: string;
   let betaCohort: string;
   let betaSession: string;
+  let betaCourse: string;
   let alphaProgram: string;
 
   beforeAll(async () => {
@@ -27,6 +28,7 @@ describe('cross-tenant isolation', () => {
     betaCohort = (await ownerB.post(`/api/v1/o/${beta.slug}/programs/${betaProgram}/cohorts`).send({ name: 'Beta cohort' }).expect(201)).body.id;
     betaSession = (await ownerB.post(`/api/v1/o/${beta.slug}/cohorts/${betaCohort}/class-sessions`)
       .send({ title: 'Beta lesson', startsAt: new Date().toISOString(), durationMinutes: 60 }).expect(201)).body.id;
+    betaCourse = (await ownerB.post(`/api/v1/o/${beta.slug}/programs/${betaProgram}/courses`).send({ title: { en: 'Beta course' } }).expect(201)).body.id;
     alphaProgram = (await ownerA.post(`/api/v1/o/${alpha.slug}/programs`).send({ name: 'Alpha program' }).expect(201)).body.id;
   });
   afterAll(() => ctx.close());
@@ -79,6 +81,14 @@ describe('cross-tenant isolation', () => {
     await ownerA.patch(`/api/v1/o/${alpha.slug}/class-sessions/${betaSession}`).send({ status: 'cancelled' }).expect(404);
     await ownerA.put(`/api/v1/o/${alpha.slug}/class-sessions/${betaSession}/attendance`)
       .send({ records: [{ enrollmentId: betaSession, status: 'present' }] }).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/courses`).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/programs/${betaProgram}/courses`).send({ title: { en: 'Intruder' } }).expect(404);
+    await ownerA.patch(`/api/v1/o/${alpha.slug}/courses/${betaCourse}`).send({ archived: true }).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/cohorts/${betaCohort}/progress`).expect(404);
+    await ownerA.get(`/api/v1/o/${alpha.slug}/enrollments/${betaCourse}/progress`).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/enrollments/${betaCourse}/progress`).send({ courseId: betaCourse, status: 'completed' }).expect(404);
+    await ownerA.post(`/api/v1/o/${alpha.slug}/progress/${betaCourse}/review`).send({ decision: 'verified' }).expect(404);
+    await ownerA.post(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}/progress`).send({ courseId: betaCourse, status: 'completed' }).expect(404);
     await request(ctx.app.getHttpServer()).get(`/api/v1/public/o/${alpha.slug}/programs/${betaProgram}`).expect(404);
   });
 
@@ -88,6 +98,8 @@ describe('cross-tenant isolation', () => {
     expect(members.body.items.map((m: { email: string }) => m.email)).toEqual([beta.ownerEmail]);
     const programs = await ownerB.get(`/api/v1/o/${beta.slug}/programs`).expect(200);
     expect(programs.body.items.map((p: { name: string }) => p.name)).toEqual(['Beta program']);
+    const courses = await ownerB.get(`/api/v1/o/${beta.slug}/programs/${betaProgram}/courses`).expect(200);
+    expect(courses.body.items).toMatchObject([{ title: { en: 'Beta course' }, archived: false }]);
   });
 
   it('requires a session', async () => {

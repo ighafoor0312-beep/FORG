@@ -122,6 +122,9 @@ export default async function CohortsPage({ params, searchParams }: PageProps<'/
               <Link href={`/${locale}/o/${org}/programs/${p.id}/cohorts/${c.id}`} className="block text-sm font-medium text-blue-700 underline">
                 {t('sessionsLink')}
               </Link>
+              <Link href={`/${locale}/o/${org}/programs/${p.id}/cohorts/${c.id}/progress`} className="block text-sm font-medium text-blue-700 underline">
+                {t('progressLink')}
+              </Link>
               {manage && (
                 <>
                   <details className="rounded-md border border-slate-200 p-3">
@@ -197,7 +200,9 @@ export default async function CohortsPage({ params, searchParams }: PageProps<'/
                 <tbody className="divide-y divide-slate-100">
                   {people.items.map((e) => (
                     <tr key={e.id}>
-                      <td className="px-4 py-2"><bdi>{e.fullName || t('erased')}</bdi></td>
+                      <td className="px-4 py-2">
+                        <Link href={`/${locale}/o/${org}/programs/${p.id}/participants/${e.id}`} className="text-blue-800 underline"><bdi>{e.fullName || t('erased')}</bdi></Link>
+                      </td>
                       <td className="px-4 py-2"><bdi>{e.email}</bdi></td>
                       <td className="px-4 py-2">
                         {manage && e.status === 'active' ? (

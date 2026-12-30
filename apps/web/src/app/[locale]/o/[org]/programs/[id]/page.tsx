@@ -86,6 +86,11 @@ export default async function ProgramPage({ params, searchParams }: PageProps<'/
           <span className="block font-semibold text-blue-800">{t('cohortsCard')}</span>
           <span className="mt-1 block text-sm text-slate-600">{t('cohortsCardIntro')}</span>
         </Link>
+        <Link href={`/${locale}/o/${org}/programs/${p.id}/courses`}
+          className="block rounded-lg border border-slate-200 bg-white p-5 hover:border-blue-300 hover:bg-blue-50">
+          <span className="block font-semibold text-blue-800">{t('coursesCard')}</span>
+          <span className="mt-1 block text-sm text-slate-600">{t('coursesCardIntro')}</span>
+        </Link>
         <Link href={`/${locale}/o/${org}/programs/${p.id}/review`}
           className="block rounded-lg border border-slate-200 bg-white p-5 hover:border-blue-300 hover:bg-blue-50">
           <span className="block font-semibold text-blue-800">{t('reviewCard')}</span>

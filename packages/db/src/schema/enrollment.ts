@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
 import { users } from './platform.js';
-import { cohorts, programs } from './programs.js';
+import { cohorts, courses, programs } from './programs.js';
 import { applications } from './applications.js';
 
 // ---------- Enrollment (owned by the enrollment module) ----------
@@ -129,4 +129,54 @@ export const attendance = pgTable('attendance', {
     foreignColumns: [enrollments.organizationId, enrollments.id],
   }).onDelete('cascade'),
   index('attendance_enrollment_idx').on(t.enrollmentId),
+]);
+
+// ---------- Progress (owned by the enrollment module) ----------
+
+export const progressStatus = pgEnum('progress_status', ['not_started', 'in_progress', 'completed']);
+/** staff: entered by staff, counts at once · participant: submitted by the participant, counts once verified. */
+export const progressSource = pgEnum('progress_source', ['staff', 'participant']);
+export const progressVerification = pgEnum('progress_verification', ['pending', 'verified', 'rejected']);
+
+/**
+ * One statement of a participant's progress on a course. Never rewritten: a newer
+ * record supersedes it. A participant's progress on a course is their newest
+ * verified record. Only the review of a pending record is filled in later.
+ */
+export const progressRecords = pgTable('progress_records', {
+  id: id(),
+  organizationId: uuid('organization_id').notNull(),
+  programId: uuid('program_id').notNull(),
+  enrollmentId: uuid('enrollment_id').notNull(),
+  courseId: uuid('course_id').notNull(),
+  status: progressStatus('status').notNull(),
+  /** Optional percentage, e.g. from the course platform's own progress bar. */
+  percent: integer('percent'),
+  note: text('note').notNull().default(''),
+  /** A link to proof: a certificate page, a screenshot shared by link. */
+  evidenceUrl: text('evidence_url').notNull().default(''),
+  source: progressSource('source').notNull(),
+  verification: progressVerification('verification').notNull(),
+  submittedBy: uuid('submitted_by').notNull(),
+  reviewedBy: uuid('reviewed_by'),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  /** Why a submission was not accepted, shown to the participant. */
+  reviewNote: text('review_note').notNull().default(''),
+  createdAt: createdAt(),
+}, (t) => [
+  foreignKey({
+    name: 'progress_records_enrollment_fk',
+    columns: [t.organizationId, t.enrollmentId],
+    foreignColumns: [enrollments.organizationId, enrollments.id],
+  }).onDelete('cascade'),
+  foreignKey({
+    name: 'progress_records_course_fk',
+    columns: [t.organizationId, t.programId, t.courseId],
+    foreignColumns: [courses.organizationId, courses.programId, courses.id],
+  }).onDelete('cascade'),
+  index('progress_records_enrollment_course_idx').on(t.enrollmentId, t.courseId, t.createdAt),
+  index('progress_records_pending_idx').on(t.programId).where(sql`${t.verification} = 'pending'`),
+  check('progress_records_percent', sql`${t.percent} is null or ${t.percent} between 0 and 100`),
+  // Staff records count at once; only participant submissions wait for review.
+  check('progress_records_staff_verified', sql`${t.source} = 'participant' or ${t.verification} = 'verified'`),
 ]);

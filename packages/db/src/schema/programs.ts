@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, date, foreignKey, index, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, foreignKey, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
 import { organizations } from './platform.js';
 
@@ -65,4 +65,37 @@ export const cohorts = pgTable('cohorts', {
   unique('cohorts_program_name_key').on(t.programId, t.name),
   check('cohorts_capacity_positive', sql`${t.capacity} is null or ${t.capacity} > 0`),
   check('cohorts_dates_order', sql`${t.endsOn} is null or ${t.startsOn} is null or ${t.endsOn} >= ${t.startsOn}`),
+]);
+
+/**
+ * A course participants of a program take, usually on another platform linked by
+ * URL (architecture document, ADR-0013). Title and description are written in up to
+ * three languages. Archived instead of deleted, so progress on it stays meaningful.
+ */
+export const courses = pgTable('courses', {
+  id: id(),
+  organizationId: uuid('organization_id').notNull(),
+  programId: uuid('program_id').notNull(),
+  /** LocalizedText from @foroz/contracts. */
+  title: jsonb('title').notNull(),
+  description: jsonb('description').notNull().default({}),
+  url: text('url').notNull().default(''),
+  /** Counts toward completing the program. */
+  required: boolean('required').notNull().default(true),
+  dueOn: date('due_on'),
+  position: integer('position').notNull().default(0),
+  archivedAt: timestamp('archived_at', { withTimezone: true }),
+  createdBy: uuid('created_by'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  foreignKey({
+    name: 'courses_program_fk',
+    columns: [t.organizationId, t.programId],
+    foreignColumns: [programs.organizationId, programs.id],
+  }).onDelete('cascade'),
+  unique('courses_org_id_key').on(t.organizationId, t.id),
+  // Target for progress records, so progress is always on a course of the enrollment's program.
+  unique('courses_org_program_id_key').on(t.organizationId, t.programId, t.id),
+  index('courses_program_idx').on(t.programId, t.position),
 ]);

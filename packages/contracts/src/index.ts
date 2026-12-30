@@ -613,6 +613,8 @@ export interface MyEnrollmentView {
   status: EnrollmentStatus;
   enrolledAt: string;
   cohort: { name: string; startsOn: string | null; endsOn: string | null } | null;
+  /** The program's courses with the participant's own progress on each. */
+  courses: MyCourseProgress[];
 }
 
 // ---------- Class sessions and attendance ----------
@@ -672,4 +674,116 @@ export interface CohortSessionsView {
 export interface SessionDetailView extends CohortSessionsView {
   session: ClassSessionView;
   roster: { enrollmentId: string; fullName: string; inCohort: boolean; status: AttendanceStatus | null }[];
+}
+
+// ---------- Courses and progress (architecture document, ADR-0013) ----------
+
+const HttpUrl = z.string().trim().max(500).refine((u) => u === '' || /^https?:\/\/[^\s]+$/i.test(u), 'Use a full link starting with https://');
+
+const courseFields = {
+  title: LocalizedText.refine(hasText, 'Write the title in at least one language'),
+  description: LocalizedText,
+  url: HttpUrl,
+  required: z.boolean(),
+  dueOn: CalendarDate.nullable(),
+};
+
+export const CreateCourseInput = z.object({
+  ...courseFields,
+  description: courseFields.description.default({}),
+  url: courseFields.url.default(''),
+  required: courseFields.required.default(true),
+  dueOn: courseFields.dueOn.default(null),
+}).strict();
+export type CreateCourseInput = z.infer<typeof CreateCourseInput>;
+
+/** Any subset of fields; archived hides the course from participants without losing progress. */
+export const UpdateCourseInput = z.object({ ...courseFields, archived: z.boolean() }).partial().strict();
+export type UpdateCourseInput = z.infer<typeof UpdateCourseInput>;
+
+export interface CourseView {
+  id: string;
+  programId: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  url: string;
+  required: boolean;
+  dueOn: string | null;
+  archived: boolean;
+}
+
+export interface CourseListView { items: CourseView[]; canManage: boolean }
+
+export const ProgressStatus = z.enum(['not_started', 'in_progress', 'completed']);
+export type ProgressStatus = z.infer<typeof ProgressStatus>;
+export type ProgressVerification = 'pending' | 'verified' | 'rejected';
+
+/** Progress entered by staff (counts at once) or submitted by the participant (counts once verified). */
+export const ProgressInput = z.object({
+  courseId: z.uuid(),
+  status: ProgressStatus,
+  percent: z.number().int().min(0).max(100).nullable().default(null),
+  note: z.string().trim().max(1000).default(''),
+  evidenceUrl: HttpUrl.default(''),
+}).strict();
+export type ProgressInput = z.infer<typeof ProgressInput>;
+
+export const ReviewProgressInput = z.object({
+  decision: z.enum(['verified', 'rejected']),
+  /** Shown to the participant; needed when rejecting. */
+  note: z.string().trim().max(1000).default(''),
+}).strict().refine((r) => r.decision === 'verified' || r.note.length > 0, { message: 'Say why, so the participant can fix it', path: ['note'] });
+export type ReviewProgressInput = z.infer<typeof ReviewProgressInput>;
+
+export interface ProgressRecordView {
+  id: string;
+  courseId: string;
+  status: ProgressStatus;
+  percent: number | null;
+  note: string;
+  evidenceUrl: string;
+  source: 'staff' | 'participant';
+  verification: ProgressVerification;
+  reviewNote: string;
+  createdAt: string;
+  reviewedAt: string | null;
+}
+
+/** Where one participant stands on one course. */
+export interface CourseProgress {
+  courseId: string;
+  /** Newest verified record: what counts. */
+  current: { status: ProgressStatus; percent: number | null; at: string } | null;
+  /** Newest submission still waiting for staff, if any. */
+  pending: ProgressRecordView | null;
+}
+
+export interface MyCourseProgress extends CourseProgress {
+  title: LocalizedText;
+  description: LocalizedText;
+  url: string;
+  required: boolean;
+  dueOn: string | null;
+  /** The participant's newest own submission, so they see whether it was accepted. */
+  lastSubmission: ProgressRecordView | null;
+}
+
+/** A cohort's participants against the program's courses. */
+export interface CohortProgressView {
+  cohort: { id: string; programId: string; name: string };
+  program: { id: string; name: string; timezone: string };
+  courses: CourseView[];
+  rows: { enrollmentId: string; fullName: string; progress: CourseProgress[] }[];
+  pendingCount: number;
+  canRecord: boolean;
+}
+
+/** One participant's full progress history, for staff. */
+export interface ParticipantProgressView {
+  enrollment: { id: string; fullName: string; cohortId: string | null; status: EnrollmentStatus };
+  program: { id: string; name: string; timezone: string };
+  courses: CourseView[];
+  progress: CourseProgress[];
+  history: ProgressRecordView[];
+  canRecord: boolean;
 }

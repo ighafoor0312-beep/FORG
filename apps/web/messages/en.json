@@ -130,7 +130,9 @@
     "reviewCard": "Review settings",
     "reviewCardIntro": "Scoring criteria and blind review.",
     "cohortsCard": "Cohorts and participants",
-    "cohortsCardIntro": "Groups, their instructors and mentors, and who is enrolled."
+    "cohortsCardIntro": "Groups, their instructors and mentors, and who is enrolled.",
+    "coursesCard": "Courses",
+    "coursesCardIntro": "The courses participants take, and links to them."
   },
   "PublicProgram": {
     "programsAt": "Programs at {org}",
@@ -536,7 +538,8 @@
       "forbidden": "Only this program’s managers and administrators can do this.",
       "unavailable": "Something went wrong. Please try again."
     },
-    "sessionsLink": "Sessions and attendance"
+    "sessionsLink": "Sessions and attendance",
+    "progressLink": "Course progress"
   },
   "Sessions": {
     "title": "Sessions: {cohort}",
@@ -598,6 +601,140 @@
       "not_in_cohort": "Someone in the list is no longer a participant of this cohort. Reload the page and try again.",
       "forbidden": "Only this cohort’s instructors and mentors and the program’s managers can do this.",
       "unavailable": "Something went wrong. Please try again."
+    },
+    "progressLink": "Course progress of this cohort"
+  },
+  "Courses": {
+    "title": "Courses",
+    "intro": "Participants see these courses on their page and report progress on them. Instructors and mentors track progress here.",
+    "none": "No courses yet.",
+    "required": "Required",
+    "optional": "Optional",
+    "archived": "Archived",
+    "due": "Due {date}",
+    "titleField": "Title",
+    "titleHint": "Write it in at least one language. Participants see their own language when it is written, otherwise English.",
+    "descriptionField": "Description (optional)",
+    "url": "Course link",
+    "urlHint": "Where participants take the course, for example a page on another learning site.",
+    "dueOn": "Due date (optional)",
+    "requiredField": "Required to complete the program",
+    "edit": "Edit course",
+    "save": "Save course",
+    "archive": "Archive",
+    "restore": "Restore",
+    "add": "Add a course",
+    "create": "Add course",
+    "archiveHint": "Courses are archived instead of deleted, so progress recorded on them is kept.",
+    "notices": {
+      "created": "Course added.",
+      "updated": "Course saved.",
+      "archived": "Course archived. Participants no longer see it.",
+      "restored": "Course restored."
+    },
+    "errors": {
+      "invalid": "Please give a title in at least one language, and a full link starting with https://.",
+      "forbidden": "Only this program’s managers can change its courses.",
+      "unavailable": "Something went wrong. Please try again."
+    }
+  },
+  "Progress": {
+    "backToCohort": "Back to the cohort",
+    "backToSessions": "Sessions of this cohort",
+    "cohortTitle": "Course progress: {cohort}",
+    "erased": "(details erased)",
+    "participant": "Participant",
+    "optional": "Optional",
+    "required": "Required",
+    "archived": "Archived",
+    "status": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "short": {
+      "not_started": "Not started",
+      "in_progress": "Started",
+      "completed": "Done"
+    },
+    "pendingShort": "To review",
+    "pendingBadge": "An update from the participant is waiting for review",
+    "pendingCount": "{count, plural, one {# update from a participant is} other {# updates from participants are}} waiting for review. Open the participant to review it.",
+    "noCourses": "This program has no courses yet.",
+    "addCourses": "Add courses",
+    "nobody": "There are no active participants in this cohort.",
+    "enrollment": {
+      "active": "Active",
+      "completed": "Completed",
+      "withdrawn": "Withdrawn",
+      "did_not_complete": "Did not complete"
+    },
+    "toReview": "{count, plural, one {Update to review} other {# updates to review}}",
+    "submittedAt": "Sent {when}",
+    "reviewNote": "Note to the participant",
+    "reviewNoteHint": "Needed if you turn it down, so they know what to fix.",
+    "verify": "Accept",
+    "reject": "Turn down",
+    "courses": "Courses",
+    "record": "Record progress",
+    "course": "Course",
+    "statusField": "Status",
+    "percent": "Percent done (optional)",
+    "note": "Note (optional)",
+    "save": "Save",
+    "recordHint": "Progress you record counts at once and is kept in the history below.",
+    "history": "History",
+    "noHistory": "Nothing recorded yet.",
+    "source": {
+      "staff": "by staff",
+      "participant": "from the participant"
+    },
+    "verification": {
+      "pending": "waiting for review",
+      "verified": "accepted",
+      "rejected": "turned down"
+    },
+    "notices": {
+      "recorded": "Progress saved.",
+      "verified": "Update accepted.",
+      "rejected": "Update turned down. The participant sees your note."
+    },
+    "errors": {
+      "invalid": "Please choose a course and a status, and a percent from 0 to 100.",
+      "not_active": "This person is no longer an active participant.",
+      "unknown_course": "That course is not part of this program, or it was archived.",
+      "already_reviewed": "Someone already reviewed this update.",
+      "forbidden": "Only this participant’s instructors and mentors and the program’s managers can do this.",
+      "unavailable": "Something went wrong. Please try again.",
+      "note_needed": "To turn an update down, write a note so the participant knows what to fix."
+    }
+  },
+  "MyCourses": {
+    "title": "Your courses",
+    "intro": "Send an update when you make progress. It counts once your instructor or mentor checks it.",
+    "status": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "required": "Required",
+    "optional": "Optional",
+    "due": "Due {date}",
+    "open": "Open the course",
+    "waiting": "Your update ({status}) is waiting for your instructor or mentor.",
+    "rejected": "Your last update was not accepted:",
+    "update": "Send an update",
+    "whereAreYou": "How far are you?",
+    "percent": "Percent done (optional)",
+    "evidence": "Link to proof (optional)",
+    "evidenceHint": "For example your certificate page or your progress page on the course site.",
+    "note": "Note (optional)",
+    "send": "Send update",
+    "notices": {
+      "sent": "Thank you. Your update was sent for checking.",
+      "pending": "Your last update on this course is still waiting to be checked.",
+      "invalid": "Please choose how far you are, a percent from 0 to 100, and a full link starting with https://.",
+      "failed": "Something went wrong. Please try again."
     }
   }
 }

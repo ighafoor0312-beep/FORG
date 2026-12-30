@@ -53,6 +53,7 @@ export default async function CohortSessionsPage({ params, searchParams }: PageP
       <div>
         <h1 className="text-2xl font-bold">{t('title', { cohort: cohort.name })}</h1>
         <p className="mt-1 text-slate-600">{t('timesIn', { zone: zoneName(tz, locale) })}</p>
+        <Link href={`${base}/progress`} className="mt-2 inline-block font-medium text-blue-700 underline">{t('progressLink')}</Link>
       </div>
       {error && <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{t(`errors.${error}`)}</p>}
 
